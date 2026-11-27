@@ -1,0 +1,220 @@
+module;
+#include <cassert>
+#include <cstddef>
+#include <cstdint>
+export module exfat;
+import std;
+using namespace std::literals;
+export namespace cosa {
+template <typename D, typename T, std::size_t N>
+constexpr auto to_array(const std::span<const T, N>& in) -> std::array<D, N> {
+	std::array<D, N> resultado;
+	for (auto i{0uz}; i < N; i++) {
+		resultado[i] = *reinterpret_cast<const D*>(in.data()) + i;
+	}
+	return resultado;
+}
+template <typename D, typename T, std::size_t N>
+constexpr auto to_single(const std::span<const T, N>& in) -> D {
+	// static_assert(sizeof(T) * N == sizeof(D));
+	return std::span{reinterpret_cast<const D*>(in.data()), in.size()}.at(0);
+}
+struct VolumeFlags {
+	uint16_t activeFat : 1;
+	uint16_t volumeDirty : 1;
+	uint16_t mediaFailure : 1;
+	uint16_t clearToZero : 1;
+	uint16_t reserved : 12;
+};
+constexpr void verificar(const VolumeFlags& b) {
+	static_assert(sizeof(VolumeFlags) == 2uz);
+}
+struct BootSector {
+	std::array<uint8_t, 3uz> jumpBoot{};
+	// uint64_t fileSystemName{};
+	std::array<char8_t, 8uz> fileSystemName{};
+	// std::array<uint8_t, 53> mustBeZero{};
+	uint64_t partitionOffset{};
+	uint64_t volumeLength{};
+	uint32_t fatOffset{};
+	uint32_t fatLength{};
+	uint32_t clusterHeapOffset{};
+	uint32_t clusterCount{};
+	uint32_t firstClusterOfRootDirectory{};
+	uint32_t volumeSerialNumber{};
+	uint16_t fileSystemRevision{};
+	VolumeFlags volumeFlags{};
+	uint8_t bytesPerSectorShift{};
+	uint8_t sectorsPerClusterShift{};
+	uint8_t numberOfFats{};
+	uint8_t driveSelect{};
+	uint8_t percentInUse{};
+	// std::array<uint8_t, 7> reserved{};
+	std::array<uint8_t, 390> bootCode{};
+	uint16_t bootSignature{};
+	// uint8_t excessSpace[]; //	2^BytesPerSectorShift – 512
+};
+constexpr void verificar(const BootSector& b) {
+	// if(in.volumeLength)
+	assert(b.fatOffset >= 24 && b.fatOffset <= b.clusterHeapOffset - (b.fatLength * b.numberOfFats));
+	assert(b.fatLength >= (b.clusterCount + 2) * std::pow(2, 2) / std::pow(2, b.bytesPerSectorShift));
+	assert(b.fatLength <= (b.clusterHeapOffset - b.fatOffset) / b.numberOfFats);
+	assert(b.clusterHeapOffset >= b.fatOffset + b.fatLength * b.numberOfFats);
+	assert(b.clusterHeapOffset <= std::min(std::pow(2, 32) - 1, b.volumeLength - (b.clusterCount * std::pow(2, b.sectorsPerClusterShift))));
+	assert(b.bytesPerSectorShift >= 9 && b.bytesPerSectorShift <= 12);
+	assert(b.sectorsPerClusterShift >= 0 && b.sectorsPerClusterShift <= 25 - b.bytesPerSectorShift);
+}
+constexpr auto serializar(const BootSector& in) -> std::vector<std::byte> {
+	std::vector<std::byte> resultado;
+	resultado.reserve(std::pow(2, in.bytesPerSectorShift));
+	resultado.append_range(std::as_bytes(std::span{in.jumpBoot}));
+	resultado.append_range(std::as_bytes(std::span{&in.fileSystemName, 1uz}));
+	resultado.append_range(std::array<std::byte, 53uz>{});
+	resultado.append_range(std::as_bytes(std::span{&in.partitionOffset, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.volumeLength, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.fatOffset, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.fatLength, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.clusterHeapOffset, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.clusterCount, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.firstClusterOfRootDirectory, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.volumeSerialNumber, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.fileSystemRevision, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.volumeFlags, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.bytesPerSectorShift, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.sectorsPerClusterShift, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.numberOfFats, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.driveSelect, 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&in.percentInUse, 1uz}));
+	resultado.append_range(std::array<std::byte, 7uz>{});
+	resultado.append_range(std::as_bytes(std::span{in.bootCode}));
+	resultado.append_range(std::as_bytes(std::span{&in.bootSignature, 1uz}));
+	resultado.append_range(std::views::repeat(std::byte{}, static_cast<int>(std::pow(2, in.bytesPerSectorShift) - 512)));
+	return resultado;
+}
+constexpr auto leerBootSector(const std::span<const std::byte>& in) -> BootSector {
+	BootSector resultado;
+	resultado.jumpBoot = to_array<uint8_t>(in.subspan<0uz, 3uz>());
+	resultado.fileSystemName = to_array<char8_t>(in.subspan<3uz, 8uz>());
+	// resultado.mustBeZero = to_single<decltype(resultado.mustBeZero)>(in.subspan<11uz, 53uz>());
+	resultado.partitionOffset = to_single<decltype(resultado.partitionOffset)>(in.subspan<64uz, 8uz>());
+	resultado.volumeLength = to_single<decltype(resultado.volumeLength)>(in.subspan<72uz, 8uz>());
+	resultado.fatOffset = to_single<decltype(resultado.fatOffset)>(in.subspan<80uz, 4uz>());
+	resultado.fatLength = to_single<decltype(resultado.fatLength)>(in.subspan<84uz, 4uz>());
+	resultado.clusterHeapOffset = to_single<decltype(resultado.clusterHeapOffset)>(in.subspan<88uz, 4uz>());
+	resultado.clusterCount = to_single<decltype(resultado.clusterCount)>(in.subspan<92uz, 4uz>());
+	resultado.firstClusterOfRootDirectory = to_single<decltype(resultado.firstClusterOfRootDirectory)>(in.subspan<96uz, 4uz>());
+	resultado.volumeSerialNumber = to_single<decltype(resultado.volumeSerialNumber)>(in.subspan<100uz, 4uz>());
+	resultado.fileSystemRevision = to_single<decltype(resultado.fileSystemRevision)>(in.subspan<104uz, 2uz>());
+	resultado.volumeFlags = to_single<decltype(resultado.volumeFlags)>(in.subspan<106uz, 2uz>());
+	resultado.bytesPerSectorShift = to_single<decltype(resultado.bytesPerSectorShift)>(in.subspan<108uz, 1uz>());
+	resultado.sectorsPerClusterShift = to_single<decltype(resultado.sectorsPerClusterShift)>(in.subspan<109uz, 1uz>());
+	resultado.numberOfFats = to_single<decltype(resultado.numberOfFats)>(in.subspan<110uz, 1uz>());
+	resultado.driveSelect = to_single<decltype(resultado.driveSelect)>(in.subspan<111uz, 1uz>());
+	resultado.percentInUse = to_single<decltype(resultado.percentInUse)>(in.subspan<112uz, 1uz>());
+	// resultado.reserved = to_single<decltype(resultado.reserved)>(in.subspan<113uz, 7uz>());
+	resultado.bootCode = to_single<decltype(resultado.bootCode)>(in.subspan<120uz, 390uz>());
+	resultado.bootSignature = to_single<decltype(resultado.bootSignature)>(in.subspan<510uz, 2uz>());
+	// resultado.excessSpace = to_single<decltype(resultado.excessSpace)>(in.subspan<512uz, 0uz>());
+	return resultado;
+}
+struct ExtendedBootSectors {
+	std::vector<std::byte> extendedBootCode;
+	uint32_t extendedBootSignature{};
+};
+constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, const uint8_t& bytesPerSectorShift) -> ExtendedBootSectors {
+	ExtendedBootSectors resultado;
+	resultado.extendedBootCode.assign_range(in.subspan(0uz, std::pow(2, bytesPerSectorShift) - 4));
+	resultado.extendedBootSignature = to_single<decltype(resultado.extendedBootSignature)>(in.subspan(std::pow(2, bytesPerSectorShift) - 4, 4));
+	return resultado;
+}
+struct OEMParams {
+	std::vector<std::array<uint8_t, 48uz>> parameters;
+};
+struct BootRegion {
+	BootSector bs;
+	ExtendedBootSectors ebs;
+	OEMParams oem;
+	// BootChecksum bc;
+};
+constexpr void verificar(const BootRegion&);
+constexpr auto leerBootRegion(const std::span<const std::byte>& in) -> BootRegion {
+	BootRegion resultado;
+	resultado.bs = leerBootSector(in);
+	const auto sectorSize{std::pow(2, resultado.bs.bytesPerSectorShift)};
+	resultado.ebs = leerExtendedBootSectors(in.subspan(sectorSize, sectorSize * 8), resultado.bs.bytesPerSectorShift);
+	// resultado.oem = leerBootSector(data);
+	return resultado;
+}
+using FatEntry = uint32_t;
+struct FATS {
+	std::vector<FatEntry> entries;
+};
+struct FatRegion {
+	// FAT Alignment
+	FATS firstFat;
+	FATS secondFat;
+};
+struct ClusterHeap {
+	// std::vector<Cluster> clusters;
+};
+struct DataRegion {
+	// Cluster Heap Alignment
+	ClusterHeap ch;
+	// Excess Space
+};
+struct EntryType {
+	uint8_t typeCode : 5;
+	uint8_t typeImportance : 1;
+	uint8_t typeCategory : 1;
+	uint8_t inUse : 1;
+};
+constexpr void verificar(const EntryType& e) {
+	static_assert(sizeof(EntryType) == 1);
+}
+struct DirectoryEntry {
+	EntryType entryType;
+	std::array<uint8_t, 19uz> customDefined;
+	uint32_t firstCluster;
+	uint64_t dataLength;
+};
+struct ExFat {
+	BootRegion mainBootRegion;
+	BootRegion backupBootRegion;
+	FatRegion fatRegion;
+	DataRegion dataRetion;
+};
+constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {
+	ExFat resultado;
+	resultado.mainBootRegion = leerBootRegion(data);
+	// resultado.backupBootRegion = leerBootRegion(data.subspan<>());
+	// resultado.dataRegion = leerBootSector(data);
+	// resultado.fatRegion = leerBootSector(data);
+	return resultado;
+}
+constexpr auto bootChecksum(
+	unsigned char* Sectors, // points to an in-memory copy of the 11 sectors
+	unsigned short BytesPerSector) -> uint32_t {
+	uint32_t numberOfBytes{static_cast<uint32_t>(BytesPerSector) * 11};
+	uint32_t checksum{0};
+	for (auto index{0u}; index < numberOfBytes; index++) {
+		if ((index == 106) || (index == 107) || (index == 112)) {
+			continue;
+		}
+		checksum = ((checksum & 1) ? 0x80000000 : 0) + (checksum >> 1) + static_cast<uint32_t>(Sectors[index]);
+	}
+	return checksum;
+}
+constexpr auto construir() -> ExFat {
+	ExFat resultado;
+	// resultado.mainBootRegion.jumpBoot = std::array<uint8_t, 3>({0xEB, 0x76, 0x90});
+	// // resultado.mainBootRegion.jumpBoot = 0xEB7690;
+	// // resultado.mainBootRegion.fileSystemName = std::to_array(reinterpret_cast<const uint64_t*>("EXFAT   "sv.data()));
+	// const auto fileSystemName{"EXFAT   "sv};
+	// // std::memmove(reinterpret_cast<void*>(resultado.mainBootRegion.fileSystemName), fileSystemName.data(), sizeof(resultado.mainBootRegion.fileSystemName));
+	// resultado.mainBootRegion.fileSystemName = 0x123456;
+	// resultado.mainBootRegion.volumeLength = std::pow(2, 20) / std::pow(2, resultado.mainBootRegion.bytesPerSectorShift);
+	// resultado.mainBootRegion.bytesPerSectorShift = 9;
+	// resultado.mainBootRegion.sectorsPerClusterShift = 0;
+	return resultado;
+}
+} // namespace cosa
