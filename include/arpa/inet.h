@@ -1,6 +1,8 @@
 // The <arpa/inet.h> header shall define the in_port_t and in_addr_t types as described in <netinet/in.h> and the socklen_t type as defined in <sys/socket.h>.
 // The <arpa/inet.h> header shall define the in_addr structure as described in <netinet/in.h>.
 // The <arpa/inet.h> header shall define the INET_ADDRSTRLEN [IP6] [Option Start]  and INET6_ADDRSTRLEN [Option End] macros as described in <netinet/in.h>.
+#include <netinet/in.h>
+#include <inttypes.h>
 // The following shall be declared as functions, or defined as macros, or both. If functions are declared, function prototypes shall be provided.
 uint32_t htonl(uint32_t);
 uint16_t htons(uint16_t);

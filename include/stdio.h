@@ -78,8 +78,7 @@ int fprintf(FILE* restrict, const char* restrict, ...);
 int fputc(int, FILE*);
 int fputs(const char* restrict, FILE* restrict);
 size_t fread(void* restrict, size_t, size_t, FILE* restrict);
-FILE* freopen(const char* restrict, const char* restrict,
-	FILE* restrict);
+FILE* freopen(const char* restrict, const char* restrict, FILE* restrict);
 int fscanf(FILE* restrict, const char* restrict, ...);
 int fseek(FILE*, long, int);
 // [CX][Option Start]

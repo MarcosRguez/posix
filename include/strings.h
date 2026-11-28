@@ -1,4 +1,6 @@
 // The following shall be declared as functions and may also be defined as macros. Function prototypes shall be provided for use with ISO C standard compilers.
+#include <locale.h>
+#include <sys/types.h>
 // [XSI][Option Start]
 int ffs(int);
 int ffsl(long);

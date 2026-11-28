@@ -1,5 +1,6 @@
 // [CX] [Option Start] Some of the functionality described on this reference page extends the ISO C standard. Applications shall define the appropriate feature test macro (see XSH 2.2 The Compilation Environment) to enable the visibility of these symbols in this header.
 // The <ctype.h> header shall define the locale_t type as described in <locale.h>, representing a locale object. //\[Option End\]
+#include <locale.h>
 // The following shall be declared as functions and may also be defined as macros. Function prototypes shall be provided for use with ISO C standard compilers.
 int isalnum(int);
 //\[CX\]\[Option Start\]

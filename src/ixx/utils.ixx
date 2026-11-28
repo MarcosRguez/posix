@@ -205,6 +205,16 @@ constexpr auto starts_with(const std::vector<T>& c, const std::vector<T>& prefij
 	}
 	return true;
 }
+template <typename T, std::size_t EXTENT>
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto single(const std::span<const T, EXTENT>& c) -> T {
+	if (c.size() != 1uz) {
+		throw std::runtime_error{"mal"};
+	}
+	return c.front();
+}
 template <typename T>
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]

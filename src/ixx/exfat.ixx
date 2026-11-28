@@ -6,10 +6,11 @@ export module exfat;
 import std;
 using namespace std::literals;
 export namespace cosa {
-template <typename D, typename T, std::size_t N>
-constexpr auto to_array(const std::span<const T, N>& in) -> std::array<D, N> {
-	std::array<D, N> resultado;
-	for (auto i{0uz}; i < N; i++) {
+template <typename D, typename T, std::size_t EXTENT>
+requires(EXTENT != std::dynamic_extent)
+constexpr auto to_array(const std::span<const T, EXTENT>& in) -> std::array<D, EXTENT> {
+	std::array<D, EXTENT> resultado;
+	for (auto i{0uz}; i < EXTENT; i++) {
 		resultado[i] = *reinterpret_cast<const D*>(in.data()) + i;
 	}
 	return resultado;
@@ -20,11 +21,11 @@ constexpr auto to_single(const std::span<const T, N>& in) -> D {
 	return std::span{reinterpret_cast<const D*>(in.data()), in.size()}.at(0);
 }
 struct VolumeFlags {
-	uint16_t activeFat : 1;
-	uint16_t volumeDirty : 1;
-	uint16_t mediaFailure : 1;
-	uint16_t clearToZero : 1;
-	uint16_t reserved : 12;
+	uint16_t activeFat : 1 {};
+	uint16_t volumeDirty : 1 {};
+	uint16_t mediaFailure : 1 {};
+	uint16_t clearToZero : 1 {};
+	uint16_t reserved : 12 {};
 };
 constexpr void verificar(const VolumeFlags& b) {
 	static_assert(sizeof(VolumeFlags) == 2uz);
@@ -43,7 +44,7 @@ struct BootSector {
 	uint32_t firstClusterOfRootDirectory{};
 	uint32_t volumeSerialNumber{};
 	uint16_t fileSystemRevision{};
-	VolumeFlags volumeFlags{};
+	VolumeFlags volumeFlags;
 	uint8_t bytesPerSectorShift{};
 	uint8_t sectorsPerClusterShift{};
 	uint8_t numberOfFats{};
@@ -130,6 +131,14 @@ constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, con
 struct OEMParams {
 	std::vector<std::array<uint8_t, 48uz>> parameters;
 };
+constexpr auto leerOEMParams(const std::span<const std::byte>& in) -> OEMParams {
+	OEMParams resultado;
+	resultado.parameters.reserve(10uz);
+	for (auto i{0uz}; i <= 9uz; i++) {
+		resultado.parameters.push_back(to_array<uint8_t>(std::span<const std::byte, 48uz>{in.subspan(i * 48uz, 48uz)}));
+	}
+	return resultado;
+}
 struct BootRegion {
 	BootSector bs;
 	ExtendedBootSectors ebs;
@@ -142,7 +151,7 @@ constexpr auto leerBootRegion(const std::span<const std::byte>& in) -> BootRegio
 	resultado.bs = leerBootSector(in);
 	const auto sectorSize{std::pow(2, resultado.bs.bytesPerSectorShift)};
 	resultado.ebs = leerExtendedBootSectors(in.subspan(sectorSize, sectorSize * 8), resultado.bs.bytesPerSectorShift);
-	// resultado.oem = leerBootSector(data);
+	resultado.oem = leerOEMParams(in.subspan(sectorSize * 9, sectorSize));
 	return resultado;
 }
 using FatEntry = uint32_t;
@@ -163,19 +172,19 @@ struct DataRegion {
 	// Excess Space
 };
 struct EntryType {
-	uint8_t typeCode : 5;
-	uint8_t typeImportance : 1;
-	uint8_t typeCategory : 1;
-	uint8_t inUse : 1;
+	uint8_t typeCode : 5 {};
+	uint8_t typeImportance : 1 {};
+	uint8_t typeCategory : 1 {};
+	uint8_t inUse : 1 {};
 };
 constexpr void verificar(const EntryType& e) {
-	static_assert(sizeof(EntryType) == 1);
+	static_assert(sizeof(EntryType) == 1uz);
 }
 struct DirectoryEntry {
 	EntryType entryType;
 	std::array<uint8_t, 19uz> customDefined;
-	uint32_t firstCluster;
-	uint64_t dataLength;
+	uint32_t firstCluster{};
+	uint64_t dataLength{};
 };
 struct ExFat {
 	BootRegion mainBootRegion;
@@ -186,9 +195,10 @@ struct ExFat {
 constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {
 	ExFat resultado;
 	resultado.mainBootRegion = leerBootRegion(data);
-	// resultado.backupBootRegion = leerBootRegion(data.subspan<>());
-	// resultado.dataRegion = leerBootSector(data);
+	const auto sectorSize{std::pow(2, resultado.mainBootRegion.bs.bytesPerSectorShift)};
+	resultado.backupBootRegion = leerBootRegion(data.subspan(sectorSize * 12, sectorSize * 12));
 	// resultado.fatRegion = leerBootSector(data);
+	// resultado.dataRegion = leerBootSector(data);
 	return resultado;
 }
 constexpr auto bootChecksum(
