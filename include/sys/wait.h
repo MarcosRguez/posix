@@ -1,3 +1,5 @@
+#include <signal.h>
+#include <sys/types.h>
 // The <sys/wait.h> header shall define the following symbolic constants for use with waitpid():
 #define WCONTINUED
 // [XSI] [Option Start] Report status of continued child process. [Option End]
@@ -33,6 +35,11 @@
 // Status is returned for any child that has stopped upon receipt of a signal.
 // The [XSI] [Option Start]  WCONTINUED [Option End] and WNOHANG constants, described above for waitpid(), can also be used with waitid().
 // The type idtype_t shall be defined as an enumeration type whose possible values shall include at least the following: P_ALL P_PGID P_PID
+enum idtype_t {
+	P_ALL,
+	P_PGID,
+	P_PID
+};
 // The <sys/wait.h> header shall define the id_t and pid_t types as described in <sys/types.h>.
 // The <sys/wait.h> header shall define the siginfo_t type and the sigval union as described in <signal.h>.
 // Inclusion of the <sys/wait.h> header may also make visible all symbols from <signal.h>.
