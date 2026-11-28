@@ -1,14 +1,14 @@
-#include <sys/types.h>
 #include <signal.h>
+#include <sys/types.h>
 // The <aio.h> header shall define the aiocb structure, which shall include at least the following members:
 typedef struct {
-	int aio_fildes{};					// File descriptor.
-	off_t aio_offset{};				// File offset.
-	volatile void* aio_buf{}; // Location of buffer.
-	size_t aio_nbytes{};			// Length of transfer.
-	int aio_reqprio{};				// Request priority offset.
-	sigevent aio_sigevent;		// Signal number and value.
-	int aio_lio_opcode{};			// Operation to be performed.
+	int aio_fildes;					// File descriptor.
+	off_t aio_offset;				// File offset.
+	volatile void* aio_buf; // Location of buffer.
+	size_t aio_nbytes;			// Length of transfer.
+	int aio_reqprio;				// Request priority offset.
+	sigevent aio_sigevent;	// Signal number and value.
+	int aio_lio_opcode;			// Operation to be performed.
 } aiobc;
 // The <aio.h> header shall define the off_t, pthread_attr_t, size_t, and ssize_t types as described in <sys/types.h>.
 // The <aio.h> header shall define the struct timespec structure as described in <time.h>.
