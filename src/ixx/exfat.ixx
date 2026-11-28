@@ -163,6 +163,10 @@ struct FatRegion {
 	FATS firstFat;
 	FATS secondFat;
 };
+constexpr auto leerFatRegion(const std::span<const std::byte>& in) -> FatRegion {
+	FatRegion resultado;
+	return resultado;
+}
 struct ClusterHeap {
 	// std::vector<Cluster> clusters;
 };
@@ -171,6 +175,12 @@ struct DataRegion {
 	ClusterHeap ch;
 	// Excess Space
 };
+constexpr auto leerDataRegion(const std::span<const std::byte>& in) -> DataRegion {
+	DataRegion resultado;
+	// resultado.ch = leerClusterHeap(in.subspan(
+	// ));
+	return resultado;
+}
 struct EntryType {
 	uint8_t typeCode : 5 {};
 	uint8_t typeImportance : 1 {};
@@ -190,15 +200,29 @@ struct ExFat {
 	BootRegion mainBootRegion;
 	BootRegion backupBootRegion;
 	FatRegion fatRegion;
-	DataRegion dataRetion;
+	DataRegion dataRegion;
 };
 constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {
 	ExFat resultado;
 	resultado.mainBootRegion = leerBootRegion(data);
 	const auto sectorSize{std::pow(2, resultado.mainBootRegion.bs.bytesPerSectorShift)};
 	resultado.backupBootRegion = leerBootRegion(data.subspan(sectorSize * 12, sectorSize * 12));
-	// resultado.fatRegion = leerBootSector(data);
-	// resultado.dataRegion = leerBootSector(data);
+	resultado.fatRegion = leerFatRegion(data.subspan(
+		sectorSize * 24,
+		resultado.mainBootRegion.bs.fatLength)); // está mal
+	resultado.dataRegion = leerDataRegion(data.subspan(
+		resultado.mainBootRegion.bs.fatOffset + resultado.mainBootRegion.bs.fatLength * resultado.mainBootRegion.bs.numberOfFats,
+		(
+			resultado.mainBootRegion.bs.clusterHeapOffset -
+			(resultado.mainBootRegion.bs.fatOffset +
+				resultado.mainBootRegion.bs.fatLength *
+					resultado.mainBootRegion.bs.numberOfFats)) +
+			(resultado.mainBootRegion.bs.clusterCount *
+				std::pow(2, resultado.mainBootRegion.bs.sectorsPerClusterShift)) +
+			(resultado.mainBootRegion.bs.volumeLength -
+				(resultado.mainBootRegion.bs.clusterHeapOffset +
+					resultado.mainBootRegion.bs.clusterCount *
+						std::pow(2, resultado.mainBootRegion.bs.sectorsPerClusterShift)))));
 	return resultado;
 }
 constexpr auto bootChecksum(
