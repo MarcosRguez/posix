@@ -11,7 +11,27 @@ requires(EXTENT != std::dynamic_extent)
 constexpr auto to_array(const std::span<const T, EXTENT>& in) -> std::array<D, EXTENT> {
 	std::array<D, EXTENT> resultado;
 	for (auto i{0uz}; i < EXTENT; i++) {
-		resultado[i] = *reinterpret_cast<const D*>(in.data()) + i;
+		resultado[i] = *(reinterpret_cast<const D*>(in.data()) + i);
+	}
+	return resultado;
+}
+template <typename D, typename T, std::size_t EXTENT>
+requires(EXTENT != std::dynamic_extent)
+constexpr auto to_vector(const std::span<const T, EXTENT>& in) -> std::vector<D> {
+	std::vector<D> resultado;
+	resultado.resize(EXTENT);
+	for (auto i{0uz}; i < EXTENT; i++) {
+		resultado[i] = *(reinterpret_cast<const D*>(in.data()) + i);
+	}
+	return resultado;
+}
+template <typename D, typename T, std::size_t EXTENT>
+requires(EXTENT == std::dynamic_extent)
+constexpr auto to_vector(const std::span<const T, EXTENT>& in) -> std::vector<D> {
+	std::vector<D> resultado;
+	resultado.resize(in.size_bytes() / sizeof(D));
+	for (auto i{0uz}; i < in.size_bytes() / sizeof(D); i++) {
+		resultado[i] = *(reinterpret_cast<const D*>(in.data()) + i);
 	}
 	return resultado;
 }
@@ -157,15 +177,17 @@ constexpr auto leerBootRegion(const std::span<const std::byte>& in) -> BootRegio
 using FatEntry = uint32_t;
 struct FATS {
 	std::vector<FatEntry> entries;
+	// ExcessSpace
 };
 struct FatRegion {
 	// FAT Alignment
 	FATS firstFat;
 	FATS secondFat;
 };
-constexpr auto leerFatRegion(const std::span<const std::byte>& in) -> FatRegion {
-	FatRegion resultado;
-	return resultado;
+constexpr auto leerFatRegion(const std::span<const std::byte>& in, const BootSector& bs) -> FatRegion {
+	return FatRegion{
+		.firstFat{to_vector<FatEntry>(in.subspan(bs.fatOffset, bs.fatLength))},
+		.secondFat{to_vector<FatEntry>(in.subspan(bs.fatOffset + bs.fatLength, bs.fatLength * (bs.numberOfFats - 1)))}};
 }
 struct ClusterHeap {
 	// std::vector<Cluster> clusters;
@@ -175,10 +197,9 @@ struct DataRegion {
 	ClusterHeap ch;
 	// Excess Space
 };
-constexpr auto leerDataRegion(const std::span<const std::byte>& in) -> DataRegion {
+constexpr auto leerDataRegion(const std::span<const std::byte>& in, const BootSector& bs) -> DataRegion {
 	DataRegion resultado;
-	// resultado.ch = leerClusterHeap(in.subspan(
-	// ));
+	// resultado.ch = leerClusterHeap(in.subspan(bs.clusterHeapOffset, bs.clusterCount * std::pow(2, bs.sectorsPerClusterShift)));
 	return resultado;
 }
 struct EntryType {
@@ -207,22 +228,8 @@ constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {
 	resultado.mainBootRegion = leerBootRegion(data);
 	const auto sectorSize{std::pow(2, resultado.mainBootRegion.bs.bytesPerSectorShift)};
 	resultado.backupBootRegion = leerBootRegion(data.subspan(sectorSize * 12, sectorSize * 12));
-	resultado.fatRegion = leerFatRegion(data.subspan(
-		sectorSize * 24,
-		resultado.mainBootRegion.bs.fatLength)); // está mal
-	resultado.dataRegion = leerDataRegion(data.subspan(
-		resultado.mainBootRegion.bs.fatOffset + resultado.mainBootRegion.bs.fatLength * resultado.mainBootRegion.bs.numberOfFats,
-		(
-			resultado.mainBootRegion.bs.clusterHeapOffset -
-			(resultado.mainBootRegion.bs.fatOffset +
-				resultado.mainBootRegion.bs.fatLength *
-					resultado.mainBootRegion.bs.numberOfFats)) +
-			(resultado.mainBootRegion.bs.clusterCount *
-				std::pow(2, resultado.mainBootRegion.bs.sectorsPerClusterShift)) +
-			(resultado.mainBootRegion.bs.volumeLength -
-				(resultado.mainBootRegion.bs.clusterHeapOffset +
-					resultado.mainBootRegion.bs.clusterCount *
-						std::pow(2, resultado.mainBootRegion.bs.sectorsPerClusterShift)))));
+	resultado.fatRegion = leerFatRegion(data, resultado.mainBootRegion.bs);
+	resultado.dataRegion = leerDataRegion(data, resultado.mainBootRegion.bs);
 	return resultado;
 }
 constexpr auto bootChecksum(
