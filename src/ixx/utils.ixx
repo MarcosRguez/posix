@@ -510,6 +510,52 @@ constexpr auto plasmarControl(const char& c) -> std::string {
 		default: return std::string{&c, 1uz};
 	}
 }
+template <typename D, typename T, std::size_t N>
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto to_single(const std::span<const T, N>& in) -> D {
+	// static_assert(sizeof(T) * N == sizeof(D));
+	return std::span{reinterpret_cast<const D*>(in.data()), in.size()}.at(0);
+}
+template <typename D, typename T, std::size_t EXTENT>
+requires(EXTENT != std::dynamic_extent)
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto to_array(const std::span<const T, EXTENT>& in) -> std::array<D, EXTENT> {
+	std::array<D, EXTENT> resultado;
+	for (auto i{0uz}; i < EXTENT; i++) {
+		resultado[i] = *(reinterpret_cast<const D*>(in.data()) + i);
+	}
+	return resultado;
+}
+template <typename D, typename T, std::size_t EXTENT>
+requires(EXTENT != std::dynamic_extent)
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto to_vector(const std::span<const T, EXTENT>& in) -> std::vector<D> {
+	std::vector<D> resultado;
+	resultado.resize(EXTENT);
+	for (auto i{0uz}; i < EXTENT; i++) {
+		resultado[i] = *(reinterpret_cast<const D*>(in.data()) + i);
+	}
+	return resultado;
+}
+template <typename D, typename T, std::size_t EXTENT>
+requires(EXTENT == std::dynamic_extent)
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto to_vector(const std::span<const T, EXTENT>& in) -> std::vector<D> {
+	std::vector<D> resultado;
+	resultado.resize(in.size_bytes() / sizeof(D));
+	for (auto i{0uz}; i < in.size_bytes() / sizeof(D); i++) {
+		resultado[i] = *(reinterpret_cast<const D*>(in.data()) + i);
+	}
+	return resultado;
+}
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif

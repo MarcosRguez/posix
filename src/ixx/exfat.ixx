@@ -4,42 +4,10 @@ module;
 #include <cstdint>
 export module exfat;
 import std;
+import utils;
 using namespace std::literals;
+using namespace utils;
 export namespace cosa {
-template <typename D, typename T, std::size_t EXTENT>
-requires(EXTENT != std::dynamic_extent)
-constexpr auto to_array(const std::span<const T, EXTENT>& in) -> std::array<D, EXTENT> {
-	std::array<D, EXTENT> resultado;
-	for (auto i{0uz}; i < EXTENT; i++) {
-		resultado[i] = *(reinterpret_cast<const D*>(in.data()) + i);
-	}
-	return resultado;
-}
-template <typename D, typename T, std::size_t EXTENT>
-requires(EXTENT != std::dynamic_extent)
-constexpr auto to_vector(const std::span<const T, EXTENT>& in) -> std::vector<D> {
-	std::vector<D> resultado;
-	resultado.resize(EXTENT);
-	for (auto i{0uz}; i < EXTENT; i++) {
-		resultado[i] = *(reinterpret_cast<const D*>(in.data()) + i);
-	}
-	return resultado;
-}
-template <typename D, typename T, std::size_t EXTENT>
-requires(EXTENT == std::dynamic_extent)
-constexpr auto to_vector(const std::span<const T, EXTENT>& in) -> std::vector<D> {
-	std::vector<D> resultado;
-	resultado.resize(in.size_bytes() / sizeof(D));
-	for (auto i{0uz}; i < in.size_bytes() / sizeof(D); i++) {
-		resultado[i] = *(reinterpret_cast<const D*>(in.data()) + i);
-	}
-	return resultado;
-}
-template <typename D, typename T, std::size_t N>
-constexpr auto to_single(const std::span<const T, N>& in) -> D {
-	// static_assert(sizeof(T) * N == sizeof(D));
-	return std::span{reinterpret_cast<const D*>(in.data()), in.size()}.at(0);
-}
 struct VolumeFlags {
 	uint16_t activeFat : 1 {};
 	uint16_t volumeDirty : 1 {};
@@ -142,6 +110,13 @@ struct ExtendedBootSectors {
 	std::vector<std::byte> extendedBootCode;
 	uint32_t extendedBootSignature{};
 };
+constexpr auto serializar(const ExtendedBootSectors& in) -> std::vector<std::byte> {
+	std::vector<std::byte> resultado;
+	resultado.append_range(in.extendedBootCode);
+	// resultado.append_range(in.extendedBootSignature);
+	resultado.append_range(std::as_bytes(std::span{&in.extendedBootSignature, 1uz}));
+	return resultado;
+}
 constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, const uint8_t& bytesPerSectorShift) -> ExtendedBootSectors {
 	ExtendedBootSectors resultado;
 	resultado.extendedBootCode.assign_range(in.subspan(0uz, std::pow(2, bytesPerSectorShift) - 4));
@@ -151,6 +126,12 @@ constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, con
 struct OEMParams {
 	std::vector<std::array<uint8_t, 48uz>> parameters;
 };
+constexpr auto serializar(const OEMParams& in, const uint8_t& bytesPerSectorShift) -> std::vector<std::byte> {
+	std::vector<std::byte> resultado;
+	resultado.append_range(std::as_bytes(std::span{in.parameters}));
+	resultado.append_range(std::views::repeat(std::byte{}, static_cast<int>(std::pow(2, bytesPerSectorShift) - 480)));
+	return resultado;
+}
 constexpr auto leerOEMParams(const std::span<const std::byte>& in) -> OEMParams {
 	OEMParams resultado;
 	resultado.parameters.reserve(10uz);
@@ -163,8 +144,20 @@ struct BootRegion {
 	BootSector bs;
 	ExtendedBootSectors ebs;
 	OEMParams oem;
+	// Reserved
 	// BootChecksum bc;
 };
+constexpr auto serializar(const BootRegion& in) -> std::vector<std::byte> {
+	std::vector<std::byte> resultado;
+	resultado.append_range(serializar(in.bs));
+	resultado.append_range(serializar(in.ebs));
+	resultado.append_range(serializar(in.oem, in.bs.bytesPerSectorShift));
+	const auto sectorSize{std::pow(2, in.bs.bytesPerSectorShift)};
+	resultado.append_range(std::views::repeat(std::byte{}, static_cast<int>(sectorSize))); // reserved
+	resultado.append_range(std::views::repeat(std::byte{}, static_cast<int>(sectorSize))); // checksum
+	assert(resultado.size() == sectorSize * 12uz);
+	return resultado;
+}
 constexpr void verificar(const BootRegion&);
 constexpr auto leerBootRegion(const std::span<const std::byte>& in) -> BootRegion {
 	BootRegion resultado;
@@ -190,8 +183,17 @@ constexpr auto leerFatRegion(const std::span<const std::byte>& in, const BootSec
 		.secondFat{to_vector<FatEntry>(in.subspan(bs.fatOffset + bs.fatLength, bs.fatLength * (bs.numberOfFats - 1)))}};
 }
 struct ClusterHeap {
-	// std::vector<Cluster> clusters;
+	std::vector<std::vector<std::byte>> clusters;
 };
+constexpr auto leerClusterHeap(const std::span<const std::byte>& in, const BootSector& bs) -> ClusterHeap {
+	ClusterHeap resultado;
+	resultado.clusters.resize(bs.clusterCount);
+	for (auto i{0uz}; i < bs.clusterCount; i++) {
+		const auto size{std::pow(2, bs.sectorsPerClusterShift)};
+		resultado.clusters[i].assign_range(in.subspan(i * size, size));
+	}
+	return resultado;
+}
 struct DataRegion {
 	// Cluster Heap Alignment
 	ClusterHeap ch;
@@ -199,7 +201,9 @@ struct DataRegion {
 };
 constexpr auto leerDataRegion(const std::span<const std::byte>& in, const BootSector& bs) -> DataRegion {
 	DataRegion resultado;
-	// resultado.ch = leerClusterHeap(in.subspan(bs.clusterHeapOffset, bs.clusterCount * std::pow(2, bs.sectorsPerClusterShift)));
+	resultado.ch = leerClusterHeap(
+		in.subspan(bs.clusterHeapOffset, bs.clusterCount * std::pow(2, bs.sectorsPerClusterShift)),
+		bs);
 	return resultado;
 }
 struct EntryType {
@@ -217,12 +221,88 @@ struct DirectoryEntry {
 	uint32_t firstCluster{};
 	uint64_t dataLength{};
 };
+struct GeneralPrimaryFlags {
+	uint16_t allocationPossible : 1 {};
+	uint16_t noFatChain : 1 {};
+	uint16_t customDefined : 14 {};
+};
+constexpr void verificar(const GeneralPrimaryFlags& e) {
+	static_assert(sizeof(GeneralPrimaryFlags) == 2uz);
+}
+struct GenericPrimaryDirectoryEntryTemplate {
+	EntryType entryType;
+	uint8_t secondaryCount{};
+	uint16_t setChecksum{};
+	GeneralPrimaryFlags generalPrimaryFlags;
+	std::array<uint8_t, 14uz> customDefined;
+	uint32_t firstCluster{};
+	uint64_t dataLength{};
+};
+struct GeneralSecondaryFlags {
+	uint8_t allocationPossible : 1 {};
+	uint8_t noFatChain : 1 {};
+	uint8_t customDefined : 6 {};
+};
+constexpr void verificar(const GeneralSecondaryFlags& e) {
+	static_assert(sizeof(GeneralSecondaryFlags) == 1uz);
+}
+struct GenericSecondaryDirectoryEntryTemplate {
+	EntryType entryType;
+	GeneralSecondaryFlags generalSecondaryFlags;
+	std::array<uint8_t, 18uz> customDefined;
+	uint32_t firstCluster{};
+	uint64_t dataLength{};
+};
+struct FileAttributes {
+	uint16_t readOnly : 1 {};
+	uint16_t hidden : 1 {};
+	uint16_t system : 1 {};
+	uint16_t reserved1 : 1 {};
+	uint16_t directory : 1 {};
+	uint16_t archive : 1 {};
+	uint16_t reserved2 : 10 {};
+};
+struct Timestamp {
+	uint32_t doubleSeconds : 5 {};
+	uint32_t minute : 6 {};
+	uint32_t hour : 5 {};
+	uint32_t day : 5 {};
+	uint32_t month : 4 {};
+	uint32_t year : 7 {};
+};
+struct FileDirectoryEntry {
+	EntryType entryType;
+	uint8_t secondaryCount{};
+	uint16_t setChecksum{};
+	FileAttributes fileAttributes{};
+	uint16_t reserved1{};
+	uint32_t createTimestamp{};
+	uint32_t lastModifiedTimestamp{};
+	uint32_t lastAccessedTimestamp{};
+	uint8_t create10msIncrement{};
+	uint8_t lastModified10msIncrement{};
+	uint8_t createUtcOffset{};
+	uint8_t lastModifiedUtcOffset{};
+	uint8_t lastAccessedUtcOffset{};
+	std::array<uint8_t, 7uz> reserved2{};
+};
 struct ExFat {
 	BootRegion mainBootRegion;
 	BootRegion backupBootRegion;
 	FatRegion fatRegion;
 	DataRegion dataRegion;
 };
+constexpr auto serializar(const ExFat& in) -> std::vector<std::byte> {
+	std::vector<std::byte> resultado;
+	resultado.append_range(serializar(in.mainBootRegion));
+	const auto sectorSize{std::pow(2, resultado.mainBootRegion.bs.bytesPerSectorShift)};
+	assert(resultado.size() == sectorSize * 12uz);
+	resultado.append_range(serializar(in.backupBootRegion));
+	assert(resultado.size() == sectorSize * 24uz);
+	resultado.append_range(serializar(in.fatRegion));
+	resultado.append_range(serializar(in.dataRegion));
+	return resultado;
+}
 constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {
 	ExFat resultado;
 	resultado.mainBootRegion = leerBootRegion(data);
