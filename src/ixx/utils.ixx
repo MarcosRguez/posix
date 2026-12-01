@@ -215,6 +215,46 @@ constexpr auto single(const std::span<const T, EXTENT>& c) -> T {
 	}
 	return c.front();
 }
+template <typename T, std::size_t N>
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto single(const std::array<T, N>& c) -> T {
+	if (c.size() != 1uz) {
+		throw std::runtime_error{"mal"};
+	}
+	return c.front();
+}
+template <typename T>
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto single(const std::vector<T>& c) -> T {
+	if (c.size() != 1uz) {
+		throw std::runtime_error{"mal"};
+	}
+	return c.front();
+}
+template <typename T, std::size_t N>
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto single(const std::inplace_vector<T, N>& c) -> T {
+	if (c.size() != 1uz) {
+		throw std::runtime_error{"mal"};
+	}
+	return c.front();
+}
+template <typename T>
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto single(const std::deque<T>& c) -> T {
+	if (c.size() != 1uz) {
+		throw std::runtime_error{"mal"};
+	}
+	return c.front();
+}
 template <typename T>
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
@@ -567,7 +607,10 @@ constexpr auto repetir(const std::string_view& sv, const std::size_t& n) -> std:
 	}
 	return resultado;
 }
-std::size_t contarCaracteres(std::string_view s) {
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto contarCaracteres(std::string_view s) -> std::size_t {
 	std::size_t resultado{};
 	for (auto c : s) {
 		if ((static_cast<unsigned char>(c) & 0xC0) != 0x80) {

@@ -1,3 +1,4 @@
+#include <cassert>
 #include <cstdlib>
 import std;
 import exfat;
@@ -31,13 +32,17 @@ constexpr
 #endif
 				args) {
 	using namespace cosa;
+	using namespace mbr;
 	// const auto fat{construir()};
 	// std::fstream archivo{"cosa.img", std::ios::out | std::ios::trunc | std::ios::binary};
 	// const auto br{es(fat.mainBootRegion)};
-	// archivo.write(reinterpret_cast<const char*>(&br), br.size());
+	// const auto datos{serializar(legacyMBR())};
+	// archivo.write(reinterpret_cast<const char*>(&datos), datos.size());
 	// std::fstream archivo{"disk.img", std::ios::in | std::ios::binary};
 	const auto fichero{utils::CargarFichero<std::vector<std::byte>>("disk.img")};
-	const auto mbr{leerExFat(fichero)};
+	const auto coso{serializar(leerExFat(fichero))};
+	assert(fichero.size() == coso.size());
+	// const auto mbr{leerExFat(fichero)};
 }
 /**
  * @brief Punto de entrada

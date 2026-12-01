@@ -1,6 +1,6 @@
 #include <stdint.h>
-#include <sys/types.h>
 #include <sys/ipc.h>
+#include <sys/types.h>
 // The <sys/shm.h> header shall define the following symbolic constants:
 #define SHM_RDONLY
 //     Attach read-only (else read-write).
@@ -9,6 +9,7 @@
 #define SHMLBA
 //     Segment low boundary address multiple.
 // The <sys/shm.h> header shall define the symbolic constant SHM_FAILED which shall evaluate to the same value as ((void *)(intptr_t)-1).
+#define SHM_FAILED ((void*)(intptr_t)-1)
 // The <sys/shm.h> header shall define the type intptr_t as described in <stdint.h>.
 // The <sys/shm.h> header shall define the following data type through typedef:
 // shmatt_t

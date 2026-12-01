@@ -78,6 +78,8 @@ constexpr auto serializar(const BootSector& in) -> std::vector<std::byte> {
 	resultado.append_range(std::as_bytes(std::span{in.bootCode}));
 	resultado.append_range(std::as_bytes(std::span{&in.bootSignature, 1uz}));
 	resultado.append_range(std::views::repeat(std::byte{}, static_cast<int>(std::pow(2, in.bytesPerSectorShift) - 512)));
+	const auto sectorSize{std::pow(2, in.bytesPerSectorShift)};
+	assert(resultado.size() == sectorSize * 1uz);
 	return resultado;
 }
 constexpr auto leerBootSector(const std::span<const std::byte>& in) -> BootSector {
@@ -106,21 +108,30 @@ constexpr auto leerBootSector(const std::span<const std::byte>& in) -> BootSecto
 	// resultado.excessSpace = to_single<decltype(resultado.excessSpace)>(in.subspan<512uz, 0uz>());
 	return resultado;
 }
-struct ExtendedBootSectors {
+struct ExtendedBootSector {
 	std::vector<std::byte> extendedBootCode;
 	uint32_t extendedBootSignature{};
 };
-constexpr auto serializar(const ExtendedBootSectors& in) -> std::vector<std::byte> {
+using ExtendedBootSectors = std::array<ExtendedBootSector, 8uz>;
+constexpr auto serializar(const ExtendedBootSectors& in, const BootSector& bs) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
-	resultado.append_range(in.extendedBootCode);
-	// resultado.append_range(in.extendedBootSignature);
-	resultado.append_range(std::as_bytes(std::span{&in.extendedBootSignature, 1uz}));
+	for (const auto& i : in) {
+		resultado.append_range(i.extendedBootCode);
+		resultado.append_range(std::as_bytes(std::span{&i.extendedBootSignature, 1uz}));
+	}
+	const auto sectorSize{std::pow(2, bs.bytesPerSectorShift)};
+	assert(resultado.size() == sectorSize * 8uz);
 	return resultado;
 }
 constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, const uint8_t& bytesPerSectorShift) -> ExtendedBootSectors {
 	ExtendedBootSectors resultado;
-	resultado.extendedBootCode.assign_range(in.subspan(0uz, std::pow(2, bytesPerSectorShift) - 4));
-	resultado.extendedBootSignature = to_single<decltype(resultado.extendedBootSignature)>(in.subspan(std::pow(2, bytesPerSectorShift) - 4, 4));
+	const auto sectorSize{std::pow(2, bytesPerSectorShift)};
+	for (auto i{0uz}; i < resultado.size(); i++) {
+		resultado[i].extendedBootCode.assign_range(in.subspan(i * sectorSize, std::pow(2, bytesPerSectorShift) - 4));
+		resultado[i].extendedBootSignature = to_single<decltype(resultado[i].extendedBootSignature)>(in.subspan(
+			i * sectorSize + std::pow(2, bytesPerSectorShift) - 4,
+			4));
+	}
 	return resultado;
 }
 struct OEMParams {
@@ -130,6 +141,8 @@ constexpr auto serializar(const OEMParams& in, const uint8_t& bytesPerSectorShif
 	std::vector<std::byte> resultado;
 	resultado.append_range(std::as_bytes(std::span{in.parameters}));
 	resultado.append_range(std::views::repeat(std::byte{}, static_cast<int>(std::pow(2, bytesPerSectorShift) - 480)));
+	const auto sectorSize{std::pow(2, bytesPerSectorShift)};
+	assert(resultado.size() == sectorSize * 1uz);
 	return resultado;
 }
 constexpr auto leerOEMParams(const std::span<const std::byte>& in) -> OEMParams {
@@ -150,7 +163,7 @@ struct BootRegion {
 constexpr auto serializar(const BootRegion& in) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	resultado.append_range(serializar(in.bs));
-	resultado.append_range(serializar(in.ebs));
+	resultado.append_range(serializar(in.ebs, in.bs));
 	resultado.append_range(serializar(in.oem, in.bs.bytesPerSectorShift));
 	const auto sectorSize{std::pow(2, in.bs.bytesPerSectorShift)};
 	resultado.append_range(std::views::repeat(std::byte{}, static_cast<int>(sectorSize))); // reserved
@@ -177,6 +190,14 @@ struct FatRegion {
 	FATS firstFat;
 	FATS secondFat;
 };
+constexpr auto serializar(const FatRegion& in, const BootSector& bs) -> std::vector<std::byte> {
+	std::vector<std::byte> resultado;
+	const auto sectorSize{std::pow(2, bs.bytesPerSectorShift)};
+	resultado.append_range(std::views::repeat(std::byte{}, static_cast<int>(sectorSize * (bs.fatOffset - 24)))); // Alineamiento
+	resultado.append_range(std::as_bytes(std::span{in.firstFat.entries}));
+	resultado.append_range(std::as_bytes(std::span{in.secondFat.entries}));
+	return resultado;
+}
 constexpr auto leerFatRegion(const std::span<const std::byte>& in, const BootSector& bs) -> FatRegion {
 	return FatRegion{
 		.firstFat{to_vector<FatEntry>(in.subspan(bs.fatOffset, bs.fatLength))},
@@ -199,6 +220,21 @@ struct DataRegion {
 	ClusterHeap ch;
 	// Excess Space
 };
+constexpr auto serializar(const DataRegion& in, const BootSector& bs) -> std::vector<std::byte> {
+	std::vector<std::byte> resultado;
+	const auto sectorSize{static_cast<size_t>(std::pow(2, bs.bytesPerSectorShift))};
+	resultado.append_range(std::views::repeat(
+		std::byte{},
+		static_cast<int>(
+			sectorSize *
+			(bs.clusterHeapOffset - (bs.fatOffset + bs.fatLength * bs.numberOfFats))))); // Alineamiento
+	resultado.append_range(std::as_bytes(std::span{in.ch.clusters}));
+	resultado.append_range(std::views::repeat(
+		std::byte{},
+		sectorSize *
+			(bs.volumeLength - (bs.clusterHeapOffset + bs.clusterCount * bs.sectorsPerClusterShift)))); // Exceso
+	return resultado;
+}
 constexpr auto leerDataRegion(const std::span<const std::byte>& in, const BootSector& bs) -> DataRegion {
 	DataRegion resultado;
 	resultado.ch = leerClusterHeap(
@@ -295,12 +331,12 @@ struct ExFat {
 constexpr auto serializar(const ExFat& in) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	resultado.append_range(serializar(in.mainBootRegion));
-	const auto sectorSize{std::pow(2, resultado.mainBootRegion.bs.bytesPerSectorShift)};
+	const auto sectorSize{std::pow(2, in.mainBootRegion.bs.bytesPerSectorShift)};
 	assert(resultado.size() == sectorSize * 12uz);
 	resultado.append_range(serializar(in.backupBootRegion));
 	assert(resultado.size() == sectorSize * 24uz);
-	resultado.append_range(serializar(in.fatRegion));
-	resultado.append_range(serializar(in.dataRegion));
+	resultado.append_range(serializar(in.fatRegion, in.mainBootRegion.bs));
+	resultado.append_range(serializar(in.dataRegion, in.mainBootRegion.bs));
 	return resultado;
 }
 constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {

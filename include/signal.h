@@ -1,3 +1,5 @@
+#include <sys/types.h>
+#include <time.h>
 // [CX] [Option Start] Some of the functionality described on this reference page extends the ISO C standard. Applications shall define the appropriate feature test macro (see XSH 2.2 The Compilation Environment) to enable the visibility of these symbols in this header. [Option End]
 // The <signal.h> header shall define the following macros, which shall expand to constant expressions with distinct values that have a type compatible with the second argument to, and the return value of, the signal() function, and whose values shall compare unequal to the address of any declarable function.
 // SIG_DFL
@@ -197,9 +199,11 @@ typedef struct {
 // mcontext_t  uc_mcontext A machine-specific representation of the saved
 //                         context.
 // The <signal.h> header shall define the stack_t type as a structure, which shall include at least the following members:
-// void     *ss_sp       Stack base or pointer.
-// size_t    ss_size     Stack size.
-// int       ss_flags    Flags.
+typedef struct {
+	void* ss_sp;		// Stack base or pointer.
+	size_t ss_size; // Stack size.
+	int ss_flags;		// Flags.
+} stack_t;
 // [Option End]
 // [CX] [Option Start] The <signal.h> header shall define the siginfo_t type as a structure, which shall include at least the following members: [Option End]
 // [CX][Option Start]
