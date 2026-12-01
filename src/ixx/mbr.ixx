@@ -3,6 +3,9 @@ module;
 #include <cstdint>
 export module mbr;
 import std;
+import utils;
+using namespace std::literals;
+using namespace utils;
 export namespace mbr {
 struct MBR_PARTITION_RECORD {
 	uint8_t bootIndicator{};
@@ -28,19 +31,22 @@ struct MBR_PARTITION_RECORD {
 constexpr void verificar(const MBR_PARTITION_RECORD& b) {
 	static_assert(sizeof(MBR_PARTITION_RECORD) == 16uz);
 }
-template <typename D, typename T, std::size_t N>
-constexpr auto to_array(const std::span<const T, N>& in) -> std::array<D, N> {
-	std::array<D, N> resultado;
-	for (auto i{0uz}; i < N; i++) {
-		resultado[i] = *reinterpret_cast<const D*>(in.data()) + i;
-	}
-	return resultado;
-}
-template <typename D, typename T, std::size_t N>
-constexpr auto to_single(const std::span<const T, N>& in) -> D {
-	static_assert(sizeof(T) * N == sizeof(D));
-	return std::span{reinterpret_cast<const D*>(in.data()), in.size()}.at(0);
-}
+// template <typename D, typename T, std::size_t N>
+// constexpr auto to_array(const std::span<const T, N>& in) -> std::array<D, N> {
+// 	std::array<D, N> resultado;
+// 	for (auto i{0uz}; i < N; i++) {
+// 		resultado[i] = *reinterpret_cast<const D*>(in.data()) + i;
+// 	}
+// 	return resultado;
+// }
+// template <typename D, typename T, std::size_t N>
+// constexpr auto to_single(const std::span<const T, N>& in) -> D {
+// 	static_assert(sizeof(T) * N == sizeof(D));
+// 	return std::span{reinterpret_cast<const D*>(in.data()), in.size()}.at(0);
+// }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerMBRPartitionRecord(const std::span<const std::byte>& in) -> MBR_PARTITION_RECORD {
 	MBR_PARTITION_RECORD resultado;
 	resultado.bootIndicator = to_single<decltype(resultado.bootIndicator)>(in.subspan<0uz, 1uz>());
@@ -59,6 +65,9 @@ struct MBR {
 	uint16_t signature{};
 	// reserved
 };
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto serializar(const MBR& mbr) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	resultado.append_range(std::as_bytes(std::span{mbr.bootCode}));
@@ -71,10 +80,16 @@ constexpr auto serializar(const MBR& mbr) -> std::vector<std::byte> {
 constexpr void verificar(const MBR& b) {
 	assert(b.signature == 0xAA55);
 }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto legacyMBR() -> MBR {
 	MBR resultado;
 	return resultado;
 }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto protectiveMBR() -> MBR {
 	MBR resultado;
 	return resultado;

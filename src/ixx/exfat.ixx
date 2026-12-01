@@ -53,6 +53,9 @@ constexpr void verificar(const BootSector& b) {
 	assert(b.bytesPerSectorShift >= 9 && b.bytesPerSectorShift <= 12);
 	assert(b.sectorsPerClusterShift >= 0 && b.sectorsPerClusterShift <= 25 - b.bytesPerSectorShift);
 }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto serializar(const BootSector& in) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	resultado.reserve(std::pow(2, in.bytesPerSectorShift));
@@ -82,6 +85,9 @@ constexpr auto serializar(const BootSector& in) -> std::vector<std::byte> {
 	assert(resultado.size() == sectorSize * 1uz);
 	return resultado;
 }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerBootSector(const std::span<const std::byte>& in) -> BootSector {
 	BootSector resultado;
 	resultado.jumpBoot = to_array<uint8_t>(in.subspan<0uz, 3uz>());
@@ -113,6 +119,9 @@ struct ExtendedBootSector {
 	uint32_t extendedBootSignature{};
 };
 using ExtendedBootSectors = std::array<ExtendedBootSector, 8uz>;
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto serializar(const ExtendedBootSectors& in, const BootSector& bs) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	for (const auto& i : in) {
@@ -123,6 +132,9 @@ constexpr auto serializar(const ExtendedBootSectors& in, const BootSector& bs) -
 	assert(resultado.size() == sectorSize * 8uz);
 	return resultado;
 }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, const uint8_t& bytesPerSectorShift) -> ExtendedBootSectors {
 	ExtendedBootSectors resultado;
 	const auto sectorSize{std::pow(2, bytesPerSectorShift)};
@@ -137,6 +149,9 @@ constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, con
 struct OEMParams {
 	std::vector<std::array<uint8_t, 48uz>> parameters;
 };
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto serializar(const OEMParams& in, const uint8_t& bytesPerSectorShift) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	resultado.append_range(std::as_bytes(std::span{in.parameters}));
@@ -145,6 +160,9 @@ constexpr auto serializar(const OEMParams& in, const uint8_t& bytesPerSectorShif
 	assert(resultado.size() == sectorSize * 1uz);
 	return resultado;
 }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerOEMParams(const std::span<const std::byte>& in) -> OEMParams {
 	OEMParams resultado;
 	resultado.parameters.reserve(10uz);
@@ -160,6 +178,9 @@ struct BootRegion {
 	// Reserved
 	// BootChecksum bc;
 };
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto serializar(const BootRegion& in) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	resultado.append_range(serializar(in.bs));
@@ -172,6 +193,9 @@ constexpr auto serializar(const BootRegion& in) -> std::vector<std::byte> {
 	return resultado;
 }
 constexpr void verificar(const BootRegion&);
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerBootRegion(const std::span<const std::byte>& in) -> BootRegion {
 	BootRegion resultado;
 	resultado.bs = leerBootSector(in);
@@ -190,6 +214,9 @@ struct FatRegion {
 	FATS firstFat;
 	FATS secondFat;
 };
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto serializar(const FatRegion& in, const BootSector& bs) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	const auto sectorSize{std::pow(2, bs.bytesPerSectorShift)};
@@ -198,6 +225,9 @@ constexpr auto serializar(const FatRegion& in, const BootSector& bs) -> std::vec
 	resultado.append_range(std::as_bytes(std::span{in.secondFat.entries}));
 	return resultado;
 }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerFatRegion(const std::span<const std::byte>& in, const BootSector& bs) -> FatRegion {
 	return FatRegion{
 		.firstFat{to_vector<FatEntry>(in.subspan(bs.fatOffset, bs.fatLength))},
@@ -206,6 +236,9 @@ constexpr auto leerFatRegion(const std::span<const std::byte>& in, const BootSec
 struct ClusterHeap {
 	std::vector<std::vector<std::byte>> clusters;
 };
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerClusterHeap(const std::span<const std::byte>& in, const BootSector& bs) -> ClusterHeap {
 	ClusterHeap resultado;
 	resultado.clusters.resize(bs.clusterCount);
@@ -220,6 +253,9 @@ struct DataRegion {
 	ClusterHeap ch;
 	// Excess Space
 };
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto serializar(const DataRegion& in, const BootSector& bs) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	const auto sectorSize{static_cast<size_t>(std::pow(2, bs.bytesPerSectorShift))};
@@ -235,6 +271,9 @@ constexpr auto serializar(const DataRegion& in, const BootSector& bs) -> std::ve
 			(bs.volumeLength - (bs.clusterHeapOffset + bs.clusterCount * bs.sectorsPerClusterShift)))); // Exceso
 	return resultado;
 }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerDataRegion(const std::span<const std::byte>& in, const BootSector& bs) -> DataRegion {
 	DataRegion resultado;
 	resultado.ch = leerClusterHeap(
@@ -328,6 +367,9 @@ struct ExFat {
 	FatRegion fatRegion;
 	DataRegion dataRegion;
 };
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto serializar(const ExFat& in) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	resultado.append_range(serializar(in.mainBootRegion));
@@ -339,6 +381,9 @@ constexpr auto serializar(const ExFat& in) -> std::vector<std::byte> {
 	resultado.append_range(serializar(in.dataRegion, in.mainBootRegion.bs));
 	return resultado;
 }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {
 	ExFat resultado;
 	resultado.mainBootRegion = leerBootRegion(data);
@@ -348,19 +393,22 @@ constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {
 	resultado.dataRegion = leerDataRegion(data, resultado.mainBootRegion.bs);
 	return resultado;
 }
-constexpr auto bootChecksum(
-	unsigned char* Sectors, // points to an in-memory copy of the 11 sectors
-	unsigned short BytesPerSector) -> uint32_t {
-	uint32_t numberOfBytes{static_cast<uint32_t>(BytesPerSector) * 11};
-	uint32_t checksum{0};
-	for (auto index{0u}; index < numberOfBytes; index++) {
-		if ((index == 106) || (index == 107) || (index == 112)) {
-			continue;
-		}
-		checksum = ((checksum & 1) ? 0x80000000 : 0) + (checksum >> 1) + static_cast<uint32_t>(Sectors[index]);
-	}
-	return checksum;
-}
+// constexpr auto bootChecksum(
+// 	unsigned char* Sectors, // points to an in-memory copy of the 11 sectors
+// 	unsigned short BytesPerSector) -> uint32_t {
+// 	uint32_t numberOfBytes{static_cast<uint32_t>(BytesPerSector) * 11};
+// 	uint32_t checksum{0};
+// 	for (auto index{0u}; index < numberOfBytes; index++) {
+// 		if ((index == 106) || (index == 107) || (index == 112)) {
+// 			continue;
+// 		}
+// 		checksum = ((checksum & 1) ? 0x80000000 : 0) + (checksum >> 1) + static_cast<uint32_t>(Sectors[index]);
+// 	}
+// 	return checksum;
+// }
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto construir() -> ExFat {
 	ExFat resultado;
 	// resultado.mainBootRegion.jumpBoot = std::array<uint8_t, 3>({0xEB, 0x76, 0x90});
