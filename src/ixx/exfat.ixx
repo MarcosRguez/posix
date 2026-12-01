@@ -46,10 +46,15 @@ struct BootSector {
 constexpr void verificar(const BootSector& b) {
 	// if(in.volumeLength)
 	assert(b.fatOffset >= 24 && b.fatOffset <= b.clusterHeapOffset - (b.fatLength * b.numberOfFats));
-	assert(b.fatLength >= (b.clusterCount + 2) * std::pow(2, 2) / std::pow(2, b.bytesPerSectorShift));
+	assert(b.fatLength >= std::ceil(static_cast<double>(b.clusterCount + 2) * std::pow(2.0, 2.0) / std::pow(2.0, static_cast<double>(b.bytesPerSectorShift))));
 	assert(b.fatLength <= (b.clusterHeapOffset - b.fatOffset) / b.numberOfFats);
 	assert(b.clusterHeapOffset >= b.fatOffset + b.fatLength * b.numberOfFats);
-	assert(b.clusterHeapOffset <= std::min(std::pow(2, 32) - 1, b.volumeLength - (b.clusterCount * std::pow(2, b.sectorsPerClusterShift))));
+	{
+		const auto máximo{std::min(
+			std::pow(2.0, 32.0) - 1.0,
+			static_cast<double>(b.volumeLength) - (static_cast<double>(b.clusterCount) * std::pow(2.0, static_cast<double>(b.sectorsPerClusterShift))))};
+		assert(b.clusterHeapOffset <= máximo);
+	}
 	assert(b.bytesPerSectorShift >= 9 && b.bytesPerSectorShift <= 12);
 	assert(b.sectorsPerClusterShift >= 0 && b.sectorsPerClusterShift <= 25 - b.bytesPerSectorShift);
 }
@@ -118,13 +123,27 @@ struct ExtendedBootSector {
 	std::vector<std::byte> extendedBootCode;
 	uint32_t extendedBootSignature{};
 };
-using ExtendedBootSectors = std::array<ExtendedBootSector, 8uz>;
+struct ExtendedBootSectors {
+	std::array<ExtendedBootSector, 8uz> sectors{};
+};
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto construirExtendedBootSector(const BootSector& bs) -> ExtendedBootSectors {
+	ExtendedBootSectors resultado;
+	for (auto& i : resultado.sectors) {
+		i.extendedBootCode.resize(std::pow(2, bs.bytesPerSectorShift) - 4);
+	}
+	return resultado;
+}
+constexpr void verificar(const ExtendedBootSectors& br) {
+}
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
 constexpr auto serializar(const ExtendedBootSectors& in, const BootSector& bs) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
-	for (const auto& i : in) {
+	for (const auto& i : in.sectors) {
 		resultado.append_range(i.extendedBootCode);
 		resultado.append_range(std::as_bytes(std::span{&i.extendedBootSignature, 1uz}));
 	}
@@ -138,9 +157,9 @@ constexpr auto serializar(const ExtendedBootSectors& in, const BootSector& bs) -
 constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, const uint8_t& bytesPerSectorShift) -> ExtendedBootSectors {
 	ExtendedBootSectors resultado;
 	const auto sectorSize{std::pow(2, bytesPerSectorShift)};
-	for (auto i{0uz}; i < resultado.size(); i++) {
-		resultado[i].extendedBootCode.assign_range(in.subspan(i * sectorSize, std::pow(2, bytesPerSectorShift) - 4));
-		resultado[i].extendedBootSignature = to_single<decltype(resultado[i].extendedBootSignature)>(in.subspan(
+	for (auto i{0uz}; i < resultado.sectors.size(); i++) {
+		resultado.sectors[i].extendedBootCode.assign_range(in.subspan(i * sectorSize, std::pow(2, bytesPerSectorShift) - 4));
+		resultado.sectors[i].extendedBootSignature = to_single<decltype(resultado.sectors[i].extendedBootSignature)>(in.subspan(
 			i * sectorSize + std::pow(2, bytesPerSectorShift) - 4,
 			4));
 	}
@@ -149,6 +168,16 @@ constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, con
 struct OEMParams {
 	std::vector<std::array<uint8_t, 48uz>> parameters;
 };
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto construirOEMParams(const BootSector& bs) -> OEMParams {
+	OEMParams resultado;
+	resultado.parameters.resize(10uz);
+	return resultado;
+}
+constexpr void verificar(const OEMParams& oem) {
+}
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
@@ -178,6 +207,11 @@ struct BootRegion {
 	// Reserved
 	// BootChecksum bc;
 };
+constexpr void verificar(const BootRegion& br) {
+	verificar(br.bs);
+	verificar(br.ebs);
+	verificar(br.oem);
+}
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
@@ -192,7 +226,6 @@ constexpr auto serializar(const BootRegion& in) -> std::vector<std::byte> {
 	assert(resultado.size() == sectorSize * 12uz);
 	return resultado;
 }
-constexpr void verificar(const BootRegion&);
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
@@ -214,6 +247,7 @@ struct FatRegion {
 	FATS firstFat;
 	FATS secondFat;
 };
+constexpr void verificar(const FatRegion& e) {}
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
@@ -253,6 +287,7 @@ struct DataRegion {
 	ClusterHeap ch;
 	// Excess Space
 };
+constexpr void verificar(const DataRegion& e) {}
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
@@ -292,7 +327,7 @@ constexpr void verificar(const EntryType& e) {
 }
 struct DirectoryEntry {
 	EntryType entryType;
-	std::array<uint8_t, 19uz> customDefined;
+	std::array<uint8_t, 19uz> customDefined{};
 	uint32_t firstCluster{};
 	uint64_t dataLength{};
 };
@@ -309,7 +344,7 @@ struct GenericPrimaryDirectoryEntryTemplate {
 	uint8_t secondaryCount{};
 	uint16_t setChecksum{};
 	GeneralPrimaryFlags generalPrimaryFlags;
-	std::array<uint8_t, 14uz> customDefined;
+	std::array<uint8_t, 14uz> customDefined{};
 	uint32_t firstCluster{};
 	uint64_t dataLength{};
 };
@@ -324,7 +359,7 @@ constexpr void verificar(const GeneralSecondaryFlags& e) {
 struct GenericSecondaryDirectoryEntryTemplate {
 	EntryType entryType;
 	GeneralSecondaryFlags generalSecondaryFlags;
-	std::array<uint8_t, 18uz> customDefined;
+	std::array<uint8_t, 18uz> customDefined{};
 	uint32_t firstCluster{};
 	uint64_t dataLength{};
 };
@@ -367,6 +402,12 @@ struct ExFat {
 	FatRegion fatRegion;
 	DataRegion dataRegion;
 };
+constexpr void verificar(const ExFat& e) {
+	verificar(e.mainBootRegion);
+	verificar(e.backupBootRegion);
+	verificar(e.fatRegion);
+	verificar(e.dataRegion);
+}
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
@@ -406,20 +447,43 @@ constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {
 // 	}
 // 	return checksum;
 // }
+/**
+ * @brief Mínimos valores
+ *
+ */
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto construir() -> ExFat {
+constexpr auto construirBootSector() -> BootSector {
+	BootSector b;
+	b.jumpBoot = {0xEB, 0x76, 0x90};
+	b.fileSystemName = to_array<8uz>(u8"EXFAT   "sv);
+	b.bootSignature = 0xAA55; // hto16be
+	b.partitionOffset = 0;
+	b.fatOffset = 24;
+	b.sectorsPerClusterShift = 0;
+	b.bytesPerSectorShift = 9;
+	b.volumeLength = std::pow(2, 20) / std::pow(2, b.bytesPerSectorShift);
+	b.clusterCount = (b.volumeLength - b.clusterHeapOffset) / std::pow(2, b.sectorsPerClusterShift);
+	// b.fatLength = std::ceil(static_cast<double>(b.clusterCount + 2) * std::pow(2.0, 2.0) / std::pow(2.0, static_cast<double>(b.bytesPerSectorShift)));
+	b.fatLength = 1;
+	b.numberOfFats = 1;
+	// b.clusterHeapOffset = b.fatOffset + b.fatLength * b.numberOfFats;
+	b.clusterHeapOffset = 25;
+	b.firstClusterOfRootDirectory = 2;
+	return b;
+}
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto construirExFat() -> ExFat {
 	ExFat resultado;
-	// resultado.mainBootRegion.jumpBoot = std::array<uint8_t, 3>({0xEB, 0x76, 0x90});
-	// // resultado.mainBootRegion.jumpBoot = 0xEB7690;
-	// // resultado.mainBootRegion.fileSystemName = std::to_array(reinterpret_cast<const uint64_t*>("EXFAT   "sv.data()));
-	// const auto fileSystemName{"EXFAT   "sv};
-	// // std::memmove(reinterpret_cast<void*>(resultado.mainBootRegion.fileSystemName), fileSystemName.data(), sizeof(resultado.mainBootRegion.fileSystemName));
-	// resultado.mainBootRegion.fileSystemName = 0x123456;
-	// resultado.mainBootRegion.volumeLength = std::pow(2, 20) / std::pow(2, resultado.mainBootRegion.bytesPerSectorShift);
-	// resultado.mainBootRegion.bytesPerSectorShift = 9;
-	// resultado.mainBootRegion.sectorsPerClusterShift = 0;
+	resultado.mainBootRegion.bs = construirBootSector();
+	resultado.mainBootRegion.ebs = construirExtendedBootSector(resultado.mainBootRegion.bs);
+	resultado.mainBootRegion.oem = construirOEMParams(resultado.mainBootRegion.bs);
+	// copiar al backup
+	resultado.backupBootRegion = resultado.mainBootRegion;
+	// verificar(resultado);
 	return resultado;
 }
 } // namespace cosa

@@ -58,7 +58,7 @@ constexpr auto leerMBRPartitionRecord(const std::span<const std::byte>& in) -> M
 	return resultado;
 }
 struct MBR {
-	std::array<uint8_t, 424uz> bootCode;
+	std::array<uint8_t, 424uz> bootCode{};
 	uint32_t uniqueMBRDiskSignature{};
 	uint16_t unknown{};
 	std::array<MBR_PARTITION_RECORD, 4uz> partitionRecord;
@@ -85,6 +85,9 @@ constexpr void verificar(const MBR& b) {
 #endif
 constexpr auto legacyMBR() -> MBR {
 	MBR resultado;
+	// resultado.signature = htobe16(0xAA55);
+	// resultado.signature = __bswap_16(0xAA55);
+	resultado.signature = 0x55AA;
 	return resultado;
 }
 #if __has_cpp_attribute(nodiscard)

@@ -34,15 +34,15 @@ constexpr
 	using namespace cosa;
 	using namespace mbr;
 	// const auto fat{construir()};
-	// std::fstream archivo{"cosa.img", std::ios::out | std::ios::trunc | std::ios::binary};
+	std::fstream archivo{"cosa.img", std::ios::out | std::ios::trunc | std::ios::binary};
 	// const auto br{es(fat.mainBootRegion)};
 	// const auto datos{serializar(legacyMBR())};
-	// archivo.write(reinterpret_cast<const char*>(&datos), datos.size());
+	const auto datos{serializar(construirExFat())};
+	archivo.write(reinterpret_cast<const char*>(datos.data()), datos.size());
 	// std::fstream archivo{"disk.img", std::ios::in | std::ios::binary};
-	const auto fichero{utils::CargarFichero<std::vector<std::byte>>("disk.img")};
-	const auto coso{serializar(leerExFat(fichero))};
-	assert(fichero.size() == coso.size());
-	// const auto mbr{leerExFat(fichero)};
+	// const auto fichero{utils::CargarFichero<std::vector<std::byte>>("disk.img")};
+	// const auto coso{serializar(leerExFat(fichero))};
+	// assert(fichero.size() == coso.size());
 }
 /**
  * @brief Punto de entrada

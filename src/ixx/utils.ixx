@@ -570,6 +570,20 @@ constexpr auto to_array(const std::span<const T, EXTENT>& in) -> std::array<D, E
 	}
 	return resultado;
 }
+template <std::size_t N, typename T>
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto to_array(const std::basic_string_view<T>& in) -> std::array<T, N> {
+	std::array<T, N> resultado;
+	if (N != in.size()) {
+		throw std::length_error{""};
+	}
+	for (auto i{0uz}; i < N; i++) {
+		resultado[i] = in[i];
+	}
+	return resultado;
+}
 template <typename D, typename T, std::size_t EXTENT>
 requires(EXTENT != std::dynamic_extent)
 #if __has_cpp_attribute(nodiscard)
