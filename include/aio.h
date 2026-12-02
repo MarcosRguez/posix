@@ -1,3 +1,12 @@
+/**
+ * @file aio.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 02/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/aio.h.html
+ * 
+ */
 #include <signal.h>
 #include <sys/types.h>
 // The <aio.h> header shall define the aiocb structure, which shall include at least the following members:

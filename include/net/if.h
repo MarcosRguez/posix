@@ -1,3 +1,7 @@
+/**
+ * @brief
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/net_if.h.html
+ */
 // The <net/if.h> header shall define the if_nameindex structure, which shall include at least the following members:
 typedef struct {
 	unsigned if_index; //  Numeric index of the interface.

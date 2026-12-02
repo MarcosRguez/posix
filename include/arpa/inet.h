@@ -1,3 +1,12 @@
+/**
+ * @file inet.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief
+ * @version 0.1
+ * @date 02/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/arpa_inet.h.html
+ *
+ */
 // The <arpa/inet.h> header shall define the in_port_t and in_addr_t types as described in <netinet/in.h> and the socklen_t type as defined in <sys/socket.h>.
 // The <arpa/inet.h> header shall define the in_addr structure as described in <netinet/in.h>.
 // The <arpa/inet.h> header shall define the INET_ADDRSTRLEN [IP6] [Option Start]  and INET6_ADDRSTRLEN [Option End] macros as described in <netinet/in.h>.

@@ -7,7 +7,14 @@
  * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/stdbool.h.html
  *
  */
-#define bool													_Bool
-#define true													1
-#define false													0
+#ifdef __cplusplus
+	#error "son palabras clave en C++"
+#endif
+#if __STDC_VERSION__ >= 202311L
+	#warning "<stdbool.h> deprecated in C23"
+#else
+	#define bool	_Bool
+	#define true	1
+	#define false 0
+#endif
 #define __bool_true_false_are_defined 1

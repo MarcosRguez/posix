@@ -1,4 +1,12 @@
-// #include <assert.h>
+/**
+ * @file assert.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 02/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/assert.h.html
+ * 
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdnoreturn.h>

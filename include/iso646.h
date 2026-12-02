@@ -1,5 +1,15 @@
-// #include <iso646.h>
-#ifndef __cplusplus
+/**
+ * @file iso646.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief
+ * @version 0.1
+ * @date 02/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/iso646.h.html
+ *
+ */
+#ifdef __cplusplus
+	#error "operadores alternativos son palabras clave en c++"
+#else
 	#define and		 &&
 	#define and_eq &=
 	#define bitand &
