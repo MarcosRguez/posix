@@ -1,0 +1,1 @@
+este directorio implementa las utilidades de posix en C23 usando únicamente las cabeceras de posix
