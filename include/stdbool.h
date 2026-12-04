@@ -8,7 +8,7 @@
  *
  */
 #ifdef __cplusplus
-	#error "son palabras clave en C++"
+	#warning "son palabras clave en C++"
 #endif
 #if __STDC_VERSION__ >= 202311L
 	#warning "<stdbool.h> deprecated in C23"

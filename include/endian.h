@@ -1,22 +1,29 @@
 /**
  * @file endian.h
  * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
- * @brief 
+ * @brief
  * @version 0.1
  * @date 02/12/2026
  * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/endian.h.html
- * 
+ *
  */
 #include <stdint.h>
+// #include <stdnoreturn.h>
 #define BYTE_ORDER
 #define LITTLE_ENDIAN
 #define BIG_ENDIAN
 /**
  * @brief big endian uint16_t to host
  * @see https://pubs.opengroup.org/onlinepubs/9799919799/functions/be16toh.html#
- * @return uint16_t 
+ * @return uint16_t
  */
-// [[nodiscard]]
+#if __STDC_VERSION__ >= 202311L
+	#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#elif __STDC_VERSION__ >= 201112L
+_Noreturn
+#endif
 uint16_t be16toh(uint16_t);
 uint32_t be32toh(uint32_t);
 uint64_t be64toh(uint64_t);

@@ -1,3 +1,4 @@
+#pragma once
 #include <sys/types.h>
 #include <time.h>
 // [CX] [Option Start] Some of the functionality described on this reference page extends the ISO C standard. Applications shall define the appropriate feature test macro (see XSH 2.2 The Compilation Environment) to enable the visibility of these symbols in this header. [Option End]
@@ -13,7 +14,7 @@
 // The <signal.h> header shall define the following data types:
 // sig_atomic_t
 //     Possibly volatile-qualified integer type of an object that can be accessed as an atomic entity, even in the presence of asynchronous interrupts.
-// sigset_t
+typedef int sigset_t;
 //     [CX] [Option Start] Integer or structure type of an object used to represent sets of signals. [Option End]
 // pid_t
 //     [CX] [Option Start] As described in <sys/types.h>. [Option End]
@@ -38,8 +39,10 @@ typedef struct {
 // SIGEV_THREAD
 //     A notification function is called to perform notification.
 // The sigval union shall be defined as:
-// int    sival_int    Integer signal value.
-// void  *sival_ptr    Pointer signal value.
+// typedef union {
+// 	int sival_int;	 // Integer signal value.
+// 	void* sival_ptr; // Pointer signal value.
+// } sigval;
 // The <signal.h> header shall declare the SIGRTMIN and SIGRTMAX macros, which shall expand to positive integer expressions with type int, but which need not be constant expressions. These macros specify a range of signal numbers that are reserved for application use and for which the realtime signal behavior specified in this volume of POSIX.1-2024 is supported. The signal numbers in this range do not overlap any of the signals specified in the following table.
 // The range SIGRTMIN through SIGRTMAX inclusive shall include at least {RTSIG_MAX} signal numbers. The value of SIGRTMAX shall be less than the value returned by sysconf(_SC_NSIG).
 // It is implementation-defined whether realtime signal behavior is supported for other signals.
@@ -149,13 +152,26 @@ typedef struct {
 //     Continue the process, if it is stopped; otherwise, ignore the signal.
 // The effects on the process in each case are described in XSH 2.4.3 Signal Actions.
 // [CX] [Option Start] The <signal.h> header shall declare the sigaction structure, which shall include at least the following members:
-// void   (*sa_handler)(int)  Pointer to a signal-catching function
-//                            or one of the SIG_IGN or SIG_DFL.
-// sigset_t sa_mask           Set of signals to be blocked during execution
-//                            of the signal handling function.
-// int      sa_flags          Special flags.
-// void   (*sa_sigaction)(int, siginfo_t *, void *)
-//                            Pointer to a signal-catching function.
+typedef struct {
+	int si_signo; // Signal number.
+	int si_code;	// Signal code.
+	// [Option End]
+	// [XSI][Option Start]
+	int si_errno; // If non-zero, an errno value associated with this signal, as described in <errno.h>.
+	// [Option End]
+	// [CX][Option Start]
+	pid_t si_pid;		 // Sending process ID.
+	uid_t si_uid;		 // Real user ID of sending process.
+	void* si_addr;	 // Address that caused fault.
+	int si_status;	 // Exit value or signal.
+	sigval si_value; // Signal value.
+} siginfo_t;
+struct sigaction {
+	void (*sa_handler)(int);											// Pointer to a signal-catching function or one of the SIG_IGN or SIG_DFL.
+	sigset_t sa_mask;															// Set of signals to be blocked during execution of the signal handling function.
+	int sa_flags;																	// Special flags.
+	void (*sa_sigaction)(int, siginfo_t*, void*); // Pointer to a signal-catching function.
+};
 // [Option End]
 // [CX] [Option Start] The storage occupied by sa_handler and sa_sigaction may overlap, and a conforming application shall not use both simultaneously. [Option End]
 // The <signal.h> header shall define the following macros which shall expand to integer constant expressions that need not be usable in #if preprocessing directives:
@@ -190,36 +206,24 @@ typedef struct {
 // SIGSTKSZ
 //     [XSI] [Option Start] Default size in bytes for the alternate signal stack. [Option End]
 // [CX] [Option Start] The <signal.h> header shall define the mcontext_t type through typedef. [Option End]
+typedef int mcontext_t;
 // [CX] [Option Start] The <signal.h> header shall define the ucontext_t type as a structure that shall include at least the following members:
-// ucontext_t *uc_link     Pointer to the context that is resumed
-//                         when this context returns.
-// sigset_t    uc_sigmask  The set of signals that are blocked when this
-//                         context is active.
-// stack_t     uc_stack    The stack used by this context.
-// mcontext_t  uc_mcontext A machine-specific representation of the saved
-//                         context.
-// The <signal.h> header shall define the stack_t type as a structure, which shall include at least the following members:
 typedef struct {
 	void* ss_sp;		// Stack base or pointer.
 	size_t ss_size; // Stack size.
 	int ss_flags;		// Flags.
 } stack_t;
+// typedef struct ucontext_t ucontext_t;
+typedef struct ucontext_t {
+	ucontext_t* uc_link;		// Pointer to the context that is resumed when this context returns.
+	sigset_t uc_sigmask;		// The set of signals that are blocked when this context is active.
+	stack_t uc_stack;				// The stack used by this context.
+	mcontext_t uc_mcontext; // A machine-specific representation of the saved context.
+} ucontext_t;
+// The <signal.h> header shall define the stack_t type as a structure, which shall include at least the following members:
 // [Option End]
 // [CX] [Option Start] The <signal.h> header shall define the siginfo_t type as a structure, which shall include at least the following members: [Option End]
 // [CX][Option Start]
-// int           si_signo  Signal number.
-// int           si_code   Signal code.
-// [Option End]
-// [XSI][Option Start]
-// int           si_errno  If non-zero, an errno value associated with
-//                         this signal, as described in <errno.h>.
-// [Option End]
-// [CX][Option Start]
-// pid_t         si_pid    Sending process ID.
-// uid_t         si_uid    Real user ID of sending process.
-// void         *si_addr   Address that caused fault.
-// int           si_status Exit value or signal.
-// union sigval  si_value  Signal value.
 // [Option End]
 // [CX] [Option Start] The <signal.h> header shall define the symbolic constants in the Code column of the following table for use as values of si_code that are signal-specific or non-signal-specific reasons why the signal was generated. [Option End]
 // Signal
@@ -325,44 +329,41 @@ typedef struct {
 // For some implementations, the value of si_addr may be inaccurate. [Option End]
 // The following shall be declared as functions and may also be defined as macros. Function prototypes shall be provided.
 // [CX][Option Start]
-// int    kill(pid_t, int);
+int kill(pid_t, int);
 // [Option End]
 // [XSI][Option Start]
-// int    killpg(pid_t, int);
+int killpg(pid_t, int);
 // [Option End]
 // [CX][Option Start]
-// void   psiginfo(const siginfo_t *, const char *);
-// void   psignal(int, const char *);
-// int    pthread_kill(pthread_t, int);
-// int    pthread_sigmask(int, const sigset_t *restrict,
-//            sigset_t *restrict);
+void psiginfo(const siginfo_t*, const char*);
+void psignal(int, const char*);
+int pthread_kill(pthread_t, int);
+int pthread_sigmask(int, const sigset_t* restrict, sigset_t* restrict);
 // [Option End]
-// int    raise(int);
+int raise(int);
 // [CX][Option Start]
-// int    sig2str(int, char *);
-// int    sigaction(int, const struct sigaction *restrict,
-//            struct sigaction *restrict);
-// int    sigaddset(sigset_t *, int);
+int sig2str(int, char*);
+int sigaction(int, const struct sigaction* restrict, struct sigaction* restrict);
+int sigaddset(sigset_t*, int);
 // [Option End]
 // [XSI][Option Start]
-// int    sigaltstack(const stack_t *restrict, stack_t *restrict);
+int sigaltstack(const stack_t* restrict, stack_t* restrict);
 // [Option End]
 // [CX][Option Start]
-// int    sigdelset(sigset_t *, int);
-// int    sigemptyset(sigset_t *);
-// int    sigfillset(sigset_t *);
-// int    sigismember(const sigset_t *, int);
+int sigdelset(sigset_t*, int);
+int sigemptyset(sigset_t*);
+int sigfillset(sigset_t*);
+int sigismember(const sigset_t*, int);
 // [Option End]
-// void (*signal(int, void (*)(int)))(int);
+void (*signal(int, void (*)(int)))(int);
 // [CX][Option Start]
-// int    sigpending(sigset_t *);
-// int    sigprocmask(int, const sigset_t *restrict, sigset_t *restrict);
-// int    sigqueue(pid_t, int, union sigval);
-// int    sigsuspend(const sigset_t *);
-// int    sigtimedwait(const sigset_t *restrict, siginfo_t *restrict,
-//            const struct timespec *restrict);
-// int    sigwait(const sigset_t *restrict, int *restrict);
-// int    sigwaitinfo(const sigset_t *restrict, siginfo_t *restrict);
-// int    str2sig(const char *restrict, int *restrict);
+int sigpending(sigset_t*);
+int sigprocmask(int, const sigset_t* restrict, sigset_t* restrict);
+int sigqueue(pid_t, int, sigval);
+int sigsuspend(const sigset_t*);
+int sigtimedwait(const sigset_t* restrict, siginfo_t* restrict, const timespec* restrict);
+int sigwait(const sigset_t* restrict, int* restrict);
+int sigwaitinfo(const sigset_t* restrict, siginfo_t* restrict);
+int str2sig(const char* restrict, int* restrict);
 // [Option End]
 // [CX] [Option Start] Inclusion of the <signal.h> header may make visible all symbols from the <time.h> header. [Option End]

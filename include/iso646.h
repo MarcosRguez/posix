@@ -8,7 +8,7 @@
  *
  */
 #ifdef __cplusplus
-	#error "operadores alternativos son palabras clave en c++"
+	#warning "operadores alternativos son palabras clave en c++"
 #else
 	#define and		 &&
 	#define and_eq &=

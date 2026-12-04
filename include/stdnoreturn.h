@@ -8,7 +8,7 @@
  *
  */
 #ifdef __cplusplus
-	#error "usa el atributo [[noreturn]] en vez"
+	#warning "usa el atributo [[noreturn]] en vez"
 #endif
 #if __STDC_VERSION__ >= 202311L
 	#warning "<stdnoreturn.h> deprecated in C23"
