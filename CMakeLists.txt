@@ -3,7 +3,7 @@ file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" VERSION)
 project(
 	exfat
 	VERSION ${VERSION}
-	LANGUAGES CXX)
+	LANGUAGES C CXX)
 message(STATUS "Configurando '${PROJECT_NAME}' versión: ${VERSION}")
 if(PROJECT_IS_TOP_LEVEL)
 	set(CMAKE_COLOR_DIAGNOSTICS ON)
@@ -69,6 +69,6 @@ if(PROJECT_IS_TOP_LEVEL)
 	)
 	target_link_libraries(std.compat PUBLIC std)
 endif()
-add_subdirectory("src")
-add_subdirectory("tests")
-add_subdirectory("include")
+add_subdirectory("src/")
+add_subdirectory("tests/")
+add_subdirectory("include/")

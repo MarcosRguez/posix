@@ -43,6 +43,9 @@ if(${BUILD_TESTING})
 			# -freflection
 			# -fno-contracts
 			-nostdinc
+			-nostdinc++
+			-nostdlib
+			-nostdlib++
 		)
 		if(ipo_supported AND NOT (CMAKE_BUILD_TYPE STREQUAL "Debug"))
 			set_target_properties(${nombre} PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
@@ -53,9 +56,7 @@ if(${BUILD_TESTING})
 			"$<$<COMPILE_LANGUAGE:CXX>:restrict=>"
 		)
 		target_link_libraries(${nombre} PRIVATE
-			std
-			posix
-			core)
+			posix)
 		target_include_directories(${nombre} PRIVATE
 			"${CMAKE_SOURCE_DIR}/include/"
 			"${EXTERNAL}")

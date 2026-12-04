@@ -7,8 +7,6 @@ foreach(TEST ${TESTS1})
 		C_STANDARD 17
 		C_STANDARD_REQUIRED ON
 		C_EXTENSIONS OFF
-		LANGUAGE C
-		LINKER_LANGUAGE C
 	)
 	target_compile_options(${nombre} PRIVATE
 		-fmax-errors=1
@@ -19,6 +17,9 @@ foreach(TEST ${TESTS1})
 		# -freflection
 		# -fno-contracts
 		-nostdinc
+	)
+	target_link_options(${nombre} PRIVATE
+		-nostdlib
 	)
 	if(ipo_supported AND NOT (CMAKE_BUILD_TYPE STREQUAL "Debug"))
 		set_target_properties(${nombre} PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
