@@ -29,7 +29,7 @@ typedef wchar_t wint_t;
 //     As described in <stdint.h>.
 // WCHAR_MIN
 //     As described in <stdint.h>.
-// WEOF
+#define WEOF ((wint_t)-1)
 //     Constant expression of type wint_t that is returned by several WP functions to indicate end-of-file.
 // NULL
 //     As described in <stddef.h>.

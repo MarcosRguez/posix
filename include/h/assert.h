@@ -15,7 +15,7 @@
 noreturn
 	#endif
 #else
-// noreturn
+_Noreturn
 #endif
 void _asertar(const char* const file, const int line, const char* const func, const char* const expr, const char* const msgs);
 #ifdef NDEBUG

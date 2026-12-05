@@ -9,9 +9,9 @@ using namespace utils;
 export namespace mbr {
 struct MBR_PARTITION_RECORD {
 	uint8_t bootIndicator{};
-	std::array<uint8_t, 3uz> startingCHS;
+	std::array<uint8_t, 3uz> startingCHS{};
 	uint8_t osType{};
-	std::array<uint8_t, 3uz> endingCHS;
+	std::array<uint8_t, 3uz> endingCHS{};
 	uint32_t startingLBA{};
 	uint32_t sizeInLBA{};
 	// std::cout << std::hex;
@@ -57,8 +57,8 @@ constexpr auto leerMBRPartitionRecord(const std::span<const std::byte>& in) -> M
 	resultado.sizeInLBA = to_single<decltype(resultado.sizeInLBA)>(in.subspan<12uz, 4uz>());
 	return resultado;
 }
-struct MBR {
-	std::array<uint8_t, 424uz> bootCode{};
+struct ProtectiveMBR {
+	std::array<uint8_t, 440uz> bootCode{};
 	uint32_t uniqueMBRDiskSignature{};
 	uint16_t unknown{};
 	std::array<MBR_PARTITION_RECORD, 4uz> partitionRecord;
@@ -68,23 +68,28 @@ struct MBR {
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto serializar(const MBR& mbr) -> std::vector<std::byte> {
+constexpr auto serializar(const ProtectiveMBR& mbr) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	resultado.append_range(std::as_bytes(std::span{mbr.bootCode}));
+	assert(resultado.size() == 440uz);
 	resultado.append_range(std::as_bytes(std::span{&mbr.uniqueMBRDiskSignature, 1uz}));
+	assert(resultado.size() == 444uz);
 	resultado.append_range(std::as_bytes(std::span{&mbr.unknown, 1uz}));
+	assert(resultado.size() == 446uz);
 	resultado.append_range(std::as_bytes(std::span{mbr.partitionRecord}));
+	assert(resultado.size() == 510uz);
 	resultado.append_range(std::as_bytes(std::span{&mbr.signature, 1uz}));
+	assert(resultado.size() == 512uz);
 	return resultado;
 }
-constexpr void verificar(const MBR& b) {
+constexpr void verificar(const ProtectiveMBR& b) {
 	assert(b.signature == 0xAA55);
 }
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto legacyMBR() -> MBR {
-	MBR resultado;
+constexpr auto legacyMBR() -> ProtectiveMBR { // mal, cambiar
+	ProtectiveMBR resultado;
 	// resultado.signature = htobe16(0xAA55);
 	// resultado.signature = __bswap_16(0xAA55);
 	resultado.signature = 0x55AA;
@@ -93,8 +98,17 @@ constexpr auto legacyMBR() -> MBR {
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto protectiveMBR() -> MBR {
-	MBR resultado;
+constexpr auto protectiveMBR() -> ProtectiveMBR {
+	ProtectiveMBR resultado;
+	resultado.partitionRecord.front().bootIndicator = 0x00;
+	// resultado.partitionRecord.front().startingCHS = 0x000200;
+	resultado.partitionRecord.front().startingCHS = {0x00, 0x02, 0x00};
+	resultado.partitionRecord.front().osType = 0xEE; // GPT protective
+	// resultado.partitionRecord.front().endingCHS = 0xFFFFFF;
+	resultado.partitionRecord.front().endingCHS = {0xFF, 0xFF, 0xFF};
+	resultado.partitionRecord.front().startingLBA = 0x00000001;
+	resultado.partitionRecord.front().sizeInLBA = 0xFFFFFFFF;
+	resultado.signature = 0xAA55;
 	return resultado;
 }
 } // namespace mbr

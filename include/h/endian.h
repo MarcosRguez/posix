@@ -22,8 +22,6 @@
 	#if __has_c_attribute(nodiscard)
 [[nodiscard]]
 	#endif
-#elif __STDC_VERSION__ >= 201112L
-_Noreturn
 #endif
 uint16_t be16toh(uint16_t);
 uint32_t be32toh(uint32_t);

@@ -37,7 +37,7 @@ constexpr
 	std::fstream archivo{"cosa.img", std::ios::out | std::ios::trunc | std::ios::binary};
 	// const auto br{es(fat.mainBootRegion)};
 	// const auto datos{serializar(legacyMBR())};
-	const auto datos{serializar(construirExFat())};
+	const auto datos{serializar(protectiveMBR())};
 	archivo.write(reinterpret_cast<const char*>(datos.data()), datos.size());
 	// std::fstream archivo{"disk.img", std::ios::in | std::ios::binary};
 	// const auto fichero{utils::CargarFichero<std::vector<std::byte>>("disk.img")};
