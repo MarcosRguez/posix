@@ -7,7 +7,7 @@ import utils;
 using namespace std::literals;
 using namespace utils;
 export namespace mbr {
-struct MBR_PARTITION_RECORD {
+struct MBRPartitionRecord {
 	uint8_t bootIndicator{};
 	std::array<uint8_t, 3uz> startingCHS{};
 	uint8_t osType{};
@@ -28,8 +28,8 @@ struct MBR_PARTITION_RECORD {
 	// std::cout << "startingLBA: " << mbr.startingLBA << '\n';
 	// std::cout << "sizeInLBA: " << mbr.sizeInLBA << '\n';
 };
-constexpr void verificar(const MBR_PARTITION_RECORD& b) {
-	static_assert(sizeof(MBR_PARTITION_RECORD) == 16uz);
+constexpr void verificar(const MBRPartitionRecord& b) {
+	static_assert(sizeof(MBRPartitionRecord) == 16uz);
 }
 // template <typename D, typename T, std::size_t N>
 // constexpr auto to_array(const std::span<const T, N>& in) -> std::array<D, N> {
@@ -47,8 +47,8 @@ constexpr void verificar(const MBR_PARTITION_RECORD& b) {
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto leerMBRPartitionRecord(const std::span<const std::byte>& in) -> MBR_PARTITION_RECORD {
-	MBR_PARTITION_RECORD resultado;
+constexpr auto leerMBRPartitionRecord(const std::span<const std::byte>& in) -> MBRPartitionRecord {
+	MBRPartitionRecord resultado;
 	resultado.bootIndicator = to_single<decltype(resultado.bootIndicator)>(in.subspan<0uz, 1uz>());
 	resultado.startingCHS = to_array<uint8_t>(in.subspan<1uz, 3uz>());
 	resultado.osType = to_single<decltype(resultado.osType)>(in.subspan<4uz, 1uz>());
@@ -57,11 +57,19 @@ constexpr auto leerMBRPartitionRecord(const std::span<const std::byte>& in) -> M
 	resultado.sizeInLBA = to_single<decltype(resultado.sizeInLBA)>(in.subspan<12uz, 4uz>());
 	return resultado;
 }
+struct LegacyMBR {
+	std::array<uint8_t, 424uz> bootCode{};
+	uint32_t uniqueMBRDiskSignature{};
+	uint16_t unknown{};
+	std::array<MBRPartitionRecord, 4uz> partitionRecord;
+	uint16_t signature{};
+	// reserved
+};
 struct ProtectiveMBR {
 	std::array<uint8_t, 440uz> bootCode{};
 	uint32_t uniqueMBRDiskSignature{};
 	uint16_t unknown{};
-	std::array<MBR_PARTITION_RECORD, 4uz> partitionRecord;
+	std::array<MBRPartitionRecord, 4uz> partitionRecord;
 	uint16_t signature{};
 	// reserved
 };
@@ -88,8 +96,8 @@ constexpr void verificar(const ProtectiveMBR& b) {
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto legacyMBR() -> ProtectiveMBR { // mal, cambiar
-	ProtectiveMBR resultado;
+constexpr auto legacyMBR() -> LegacyMBR {
+	LegacyMBR resultado;
 	// resultado.signature = htobe16(0xAA55);
 	// resultado.signature = __bswap_16(0xAA55);
 	resultado.signature = 0x55AA;
