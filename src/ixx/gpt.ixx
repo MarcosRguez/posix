@@ -12,7 +12,7 @@ struct GPTHeader {
 	uint32_t revision{};
 	uint32_t headerSize{};
 	uint32_t headerCRC32{};
-	uint32_t reserved{};
+	// uint32_t reserved{};
 	uint64_t myLBA{};
 	uint64_t alternateLBA{};
 	uint64_t firstUsableLBA{};
@@ -24,6 +24,10 @@ struct GPTHeader {
 	uint32_t partitionEntryArrayCRC32{};
 	// reserved
 };
+// Check the Signature
+// Check the Header CRC
+// Check that the MyLBA entry points to the LBA that contains the GUID Partition Table
+// Check the CRC of the GUID Partition Entry Array
 constexpr void verificar(const GPTHeader& b) {
 	assert(b.signature == 0x5452415020494645);
 	assert(b.revision == 0x00010000);
@@ -41,7 +45,7 @@ constexpr auto leerGPTHeader(const std::span<const std::byte>& in) -> GPTHeader 
 	asignar(resultado.revision, in.subspan<8uz, 4uz>());
 	asignar(resultado.headerSize, in.subspan<12uz, 4uz>());
 	asignar(resultado.headerCRC32, in.subspan<16uz, 4uz>());
-	asignar(resultado.reserved, in.subspan<20uz, 4uz>());
+	// asignar(resultado.reserved, in.subspan<20uz, 4uz>());
 	asignar(resultado.myLBA, in.subspan<24uz, 8uz>());
 	asignar(resultado.alternateLBA, in.subspan<32uz, 8uz>());
 	asignar(resultado.firstUsableLBA, in.subspan<40uz, 8uz>());
@@ -67,7 +71,8 @@ constexpr auto serializar(const GPTHeader& in, const std::size_t& blockSize) -> 
 	assert(resultado.size() == 16uz);
 	resultado.append_range(std::as_bytes(std::span{&in.headerCRC32, 1uz}));
 	assert(resultado.size() == 20uz);
-	resultado.append_range(std::as_bytes(std::span{&in.reserved, 1uz}));
+	// resultado.append_range(std::as_bytes(std::span{&in.reserved, 1uz}));
+	resultado.append_range(std::views::repeat(std::byte{}, 4uz));
 	assert(resultado.size() == 24uz);
 	resultado.append_range(std::as_bytes(std::span{&in.myLBA, 1uz}));
 	assert(resultado.size() == 32uz);
@@ -90,6 +95,36 @@ constexpr auto serializar(const GPTHeader& in, const std::size_t& blockSize) -> 
 	resultado.append_range(std::views::repeat(std::byte{}, blockSize - 92uz));
 	assert(resultado.size() == blockSize);
 	return resultado;
+}
+struct GUID {
+	std::variant<
+		std::array<std::byte, 16uz>,
+		std::array<uint8_t, 16uz>,
+		std::array<uint16_t, 8uz>,
+		std::array<uint32_t, 4uz>,
+		std::array<uint64_t, 2uz>,
+		std::array<__uint128_t, 1uz>,
+		__uint128_t>
+		valor;
+};
+enum struct PartitionTypeGUID {
+	UnusedEntry,
+	EFISystemPartition,
+	PartitioncontainingalegacyMBR
+};
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto partitionTypeMap(const PartitionTypeGUID& cosa) -> GUID {
+	switch (cosa) {
+		case PartitionTypeGUID::UnusedEntry:
+			return GUID{.valor{std::array<uint64_t, 2uz>{0x0000000000000000, 0x0000000000000000}}};
+		case PartitionTypeGUID::EFISystemPartition:
+			return GUID{.valor{std::array<uint64_t, 2uz>{0xC12A7328F81F11D2, 0xBA4B00A0C93EC93B}}};
+		case PartitionTypeGUID::PartitioncontainingalegacyMBR:
+			return GUID{.valor{std::array<uint64_t, 2uz>{0x024DEE4133E711D3, 0x9D690008C781F39F}}};
+		default: throw std::invalid_argument{""};
+	}
 }
 // struct GPT
 } // namespace gpt

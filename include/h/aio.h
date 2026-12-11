@@ -20,14 +20,14 @@ typedef struct {
 	int aio_reqprio;							// Request priority offset.
 	struct sigevent aio_sigevent; // Signal number and value.
 	int aio_lio_opcode;						// Operation to be performed.
-} aiobc;
+} aiocb;
 // The <aio.h> header shall define the following symbolic constants:
 #if __STDC_VERSION__ >= 202311L
-constexpr
+constexpr auto
 #else
-const
+const int
 #endif
-	int AIO_ALLDONE = 0;
+	AIO_ALLDONE = 0;
 int AIO_CANCELED = 0;
 int AIO_NOTCANCELED = 0;
 int LIO_NOP = 0;
@@ -40,6 +40,6 @@ int aio_error(const aiocb*);
 int aio_fsync(int, aiocb*);
 int aio_read(aiocb*);
 ssize_t aio_return(aiocb*);
-int aio_suspend(const aiocb* const[], int, const struct timespec*);
+int aio_suspend(const aiocb* const[], int, const timespec*);
 int aio_write(aiocb*);
 int lio_listio(int, aiocb* restrict const[restrict], int, struct sigevent* restrict);

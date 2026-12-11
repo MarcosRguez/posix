@@ -8,14 +8,20 @@
  *
  */
 #pragma once
-#if __STDC_VERSION__ >= 202311L
-	#if __has_c_attribute(noreturn)
+#ifdef __cplusplus
+	#if __has_cpp_attribute(noreturn)
 [[noreturn]]
-	#else
-noreturn
 	#endif
 #else
+	#if __STDC_VERSION__ >= 202311L
+		#if __has_c_attribute(noreturn)
+[[noreturn]]
+		#else
+noreturn
+		#endif
+	#else
 _Noreturn
+	#endif
 #endif
 void _asertar(const char* const file, const int line, const char* const func, const char* const expr, const char* const msgs);
 #ifdef NDEBUG
