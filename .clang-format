@@ -59,6 +59,11 @@ LambdaBodyIndentation: Signature
 Language: Cpp
 LineEnding: LF
 MaxEmptyLinesToKeep: 0
+NumericLiteralCase:
+	ExponentLetter: Lower
+	HexDigit: Upper
+	Prefix: Lower
+	Suffix: Lower
 NamespaceIndentation: None
 PPIndentWidth: -1
 # PackArguments: UseBreakAfter
