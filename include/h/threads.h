@@ -42,11 +42,11 @@ int thrd_equal(thrd_t, thrd_t);
 [[noreturn]]
 	#endif
 #else
-	#if __STDC_VERSION__ >= 202311L
+	#if __STDC_VERSION__ >= 202311l
 		#if __has_c_attribute(noreturn)
 [[noreturn]]
 		#endif
-	#elif __STDC_VERSION__ >= 201112L
+	#elif __STDC_VERSION__ >= 201112l
 _Noreturn
 	#endif
 #endif

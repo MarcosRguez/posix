@@ -11,7 +11,7 @@
 #ifdef __cplusplus
 	#warning "usa el atributo [[noreturn]] en vez"
 #endif
-#if __STDC_VERSION__ >= 202311L
+#if __STDC_VERSION__ >= 202311l
 	#warning "<stdnoreturn.h> deprecated in C23"
 #endif
 #define noreturn _Noreturn

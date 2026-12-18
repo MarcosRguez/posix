@@ -5,9 +5,9 @@
 // As described in <wchar.h>.
 // size_t
 // As described in <stddef.h>.
-#include <wchar.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <wchar.h>
 // char16_t
 // The same type as uint_least16_t, described in <stdint.h>.
 #define char16_t uint_least16_t

@@ -102,7 +102,7 @@ char* strptime(const char* restrict, const char* restrict, tm* restrict);
 // [Option End]
 time_t time(time_t*);
 // [CX][Option Start]
-int timer_create(clockid_t,struct sigevent* restrict, timer_t* restrict);
+int timer_create(clockid_t, struct sigevent* restrict, timer_t* restrict);
 int timer_delete(timer_t);
 int timer_getoverrun(timer_t);
 int timer_gettime(timer_t, itimerspec*);

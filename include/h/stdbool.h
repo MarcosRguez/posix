@@ -11,7 +11,7 @@
 #ifdef __cplusplus
 	#warning "son palabras clave en C++"
 #endif
-#if __STDC_VERSION__ >= 202311L
+#if __STDC_VERSION__ >= 202311l
 	#warning "<stdbool.h> deprecated in C23"
 #else
 	#define bool	_Bool

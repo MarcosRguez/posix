@@ -7,7 +7,7 @@ typedef struct {
 } Dl_info_t;
 int dladdr(const void* restrict a, Dl_info_t* restrict b);
 int dlclose(void* a);
-#if __STDC_VERSION__ >= 202311L
+#if __STDC_VERSION__ >= 202311l
 char* dlerror();
 #else
 char* dlerror(void);

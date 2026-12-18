@@ -68,11 +68,11 @@ typedef struct {
 [[noreturn]]
 	#endif
 #else
-	#if __STDC_VERSION__ >= 202311L
+	#if __STDC_VERSION__ >= 202311l
 		#if __has_c_attribute(noreturn)
 [[noreturn]]
 		#endif
-	#elif __STDC_VERSION__ >= 201112L
+	#elif __STDC_VERSION__ >= 201112l
 _Noreturn
 	#endif
 #endif
@@ -85,11 +85,11 @@ long a64l(const char*);
 [[noreturn]]
 	#endif
 #else
-	#if __STDC_VERSION__ >= 202311L
+	#if __STDC_VERSION__ >= 202311l
 		#if __has_c_attribute(noreturn)
 [[noreturn]]
 		#endif
-	#elif __STDC_VERSION__ >= 201112L
+	#elif __STDC_VERSION__ >= 201112l
 _Noreturn
 	#endif
 #endif
@@ -114,11 +114,11 @@ double erand48(unsigned short[3]);
 [[noreturn]]
 	#endif
 #else
-	#if __STDC_VERSION__ >= 202311L
+	#if __STDC_VERSION__ >= 202311l
 		#if __has_c_attribute(noreturn)
 [[noreturn]]
 		#endif
-	#elif __STDC_VERSION__ >= 201112L
+	#elif __STDC_VERSION__ >= 201112l
 _Noreturn
 	#endif
 #endif
@@ -172,11 +172,11 @@ void qsort(void*, size_t, size_t, int (*)(const void*, const void*));
 [[noreturn]]
 	#endif
 #else
-	#if __STDC_VERSION__ >= 202311L
+	#if __STDC_VERSION__ >= 202311l
 		#if __has_c_attribute(noreturn)
 [[noreturn]]
 		#endif
-	#elif __STDC_VERSION__ >= 201112L
+	#elif __STDC_VERSION__ >= 201112l
 _Noreturn
 	#endif
 #endif

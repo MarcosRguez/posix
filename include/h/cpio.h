@@ -64,7 +64,7 @@
 // Socket.
 // 0140000
 // The <cpio.h> header shall define the following symbolic constant as a string:
-#if __STDC_VERSION__ >= 202311L
+#if __STDC_VERSION__ >= 202311l
 constexpr auto*
 #else
 const char*

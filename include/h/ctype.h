@@ -3,7 +3,7 @@
 // The <ctype.h> header shall define the locale_t type as described in <locale.h>, representing a locale object.
 #include <locale.h>
 // The following shall be declared as functions and may also be defined as macros. Function prototypes shall be provided for use with ISO C standard compilers.
-#if __STDC_VERSION__ >= 202311L
+#if __STDC_VERSION__ >= 202311l
 	#if __has_c_attribute(nodiscard)
 [[nodiscard]]
 	#endif

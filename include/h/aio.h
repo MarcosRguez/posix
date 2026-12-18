@@ -22,7 +22,7 @@ typedef struct {
 	int aio_lio_opcode;						// Operation to be performed.
 } aiocb;
 // The <aio.h> header shall define the following symbolic constants:
-#if __STDC_VERSION__ >= 202311L
+#if __STDC_VERSION__ >= 202311l
 constexpr auto
 #else
 const int

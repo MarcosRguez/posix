@@ -8,10 +8,10 @@
  *
  */
 #pragma once
-#if __cplusplus >= 201103L
+#if __cplusplus >= 201103l
 	#warning "<stdalign.h> deprecated in C++11"
 #endif
-#if __STDC_VERSION__ >= 202311L
+#if __STDC_VERSION__ >= 202311l
 	#warning "<stdalign.h> deprecated in C23"
 #else
 	#define alignas							 _Alignas

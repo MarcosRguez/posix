@@ -13,7 +13,7 @@
 [[noreturn]]
 	#endif
 #else
-	#if __STDC_VERSION__ >= 202311L
+	#if __STDC_VERSION__ >= 202311l
 		#if __has_c_attribute(noreturn)
 [[noreturn]]
 		#else
