@@ -3,7 +3,7 @@
 #if __STDC_VERSION__ >= 202311L
 constexpr auto
 #else
-const int
+static const int
 #endif
 	TCP_NODELAY = 0;
 // Avoid coalescing of small segments.

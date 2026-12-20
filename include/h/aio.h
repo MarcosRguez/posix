@@ -23,18 +23,53 @@ typedef struct {
 } aiocb;
 // The <aio.h> header shall define the following symbolic constants:
 #if __STDC_VERSION__ >= 202311l
-constexpr auto
+static constexpr auto
 #else
-const int
+static const int
 #endif
 	AIO_ALLDONE = 0;
-int AIO_CANCELED = 0;
-int AIO_NOTCANCELED = 0;
-int LIO_NOP = 0;
-int LIO_NOWAIT = 0;
-int LIO_READ = 0;
-int LIO_WAIT = 0;
-int LIO_WRITE = 0;
+#if __STDC_VERSION__ >= 202311l
+static constexpr auto
+#else
+static const int
+#endif
+	AIO_CANCELED = 0;
+#if __STDC_VERSION__ >= 202311l
+static constexpr auto
+#else
+static const int
+#endif
+	AIO_NOTCANCELED = 0;
+#if __STDC_VERSION__ >= 202311l
+static constexpr auto
+#else
+static const int
+#endif
+	LIO_NOP = 0;
+#if __STDC_VERSION__ >= 202311l
+static constexpr auto
+#else
+static const int
+#endif
+	LIO_NOWAIT = 0;
+#if __STDC_VERSION__ >= 202311l
+static constexpr auto
+#else
+static const int
+#endif
+	LIO_READ = 0;
+#if __STDC_VERSION__ >= 202311l
+static constexpr auto
+#else
+static const int
+#endif
+	LIO_WAIT = 0;
+#if __STDC_VERSION__ >= 202311l
+static constexpr auto
+#else
+static const int
+#endif
+	LIO_WRITE = 0;
 int aio_cancel(int, aiocb*);
 int aio_error(const aiocb*);
 int aio_fsync(int, aiocb*);

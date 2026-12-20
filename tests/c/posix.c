@@ -1,7 +1,6 @@
-#include <stdlib.h>
-#include <assert.h>
 int main(const int argc, const char* const* const argv) {
-	aiobc a;
-	assert(false);
+	aiocb a;
+	// assert(false);
+	islower('h');
 	return EXIT_SUCCESS;
 }

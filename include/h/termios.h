@@ -11,7 +11,8 @@ typedef int tcflag_t;
 // The above types shall be all unsigned integer types.
 // The implementation shall support one or more programming environments in which the widths of cc_t, speed_t, and tcflag_t are no greater than the width of type long. The names of these programming environments can be obtained using the confstr() function or the getconf utility.
 // The <termios.h> header shall define the termios structure, which shall include at least the following members:
-const int NCCS = 0;
+// const int NCCS = 0;
+#define NCCS 0
 typedef struct {
 	tcflag_t c_iflag; // Input modes.
 	tcflag_t c_oflag; // Output modes.
@@ -27,160 +28,160 @@ typedef struct {
 // Canonical Mode
 // Non-Canonical Mode
 // Description
-const unsigned int VEOF = 0u;
+static const unsigned int VEOF = 0u;
 // EOF character.
-const unsigned int VEOL = 0u;
+static const unsigned int VEOL = 0u;
 // EOL character.
-const unsigned int VERASE = 0u;
+static const unsigned int VERASE = 0u;
 // ERASE character.
-const unsigned int VINTR = 0u;
+static const unsigned int VINTR = 0u;
 // VINTR = 0u;
 // INTR character.
-const unsigned int VKILL = 0u;
+static const unsigned int VKILL = 0u;
 // KILL character.
-const unsigned int VMIN = 0u;
+static const unsigned int VMIN = 0u;
 // MIN value.
-const unsigned int VQUIT = 0u;
+static const unsigned int VQUIT = 0u;
 // VQUIT = 0u;
 // QUIT character.
-const unsigned int VSTART = 0u;
+static const unsigned int VSTART = 0u;
 // VSTART = 0u;
 // START character.
-const unsigned int VSTOP = 0u;
+static const unsigned int VSTOP = 0u;
 // VSTOP = 0u;
 // STOP character.
-const unsigned int VSUSP = 0u;
+static const unsigned int VSUSP = 0u;
 // VSUSP = 0u;
 // SUSP character.
-const unsigned int VTIME = 0u;
+static const unsigned int VTIME = 0u;
 // TIME value.
 // The subscript values shall be suitable for use in #if preprocessing directives and shall be distinct, except that the VMIN and VTIME subscripts may have the same values as the VEOF and VEOL subscripts, respectively.
 // Input Modes
 // The <termios.h> header shall define the following symbolic constants for use as flags in the c_iflag field. The c_iflag field describes the basic terminal input control.
-const unsigned int BRKINT = 0u;
+static const unsigned int BRKINT = 0u;
 //     Signal interrupt on break.
-const unsigned int ICRNL = 0u;
+static const unsigned int ICRNL = 0u;
 //     Map CR to NL on input.
-const unsigned int IGNBRK = 0u;
+static const unsigned int IGNBRK = 0u;
 //     Ignore break condition.
-const unsigned int IGNCR = 0u;
+static const unsigned int IGNCR = 0u;
 //     Ignore CR.
-const unsigned int IGNPAR = 0u;
+static const unsigned int IGNPAR = 0u;
 //     Ignore characters with parity errors.
-const unsigned int INLCR = 0u;
+static const unsigned int INLCR = 0u;
 //     Map NL to CR on input.
-const unsigned int INPCK = 0u;
+static const unsigned int INPCK = 0u;
 //     Enable input parity check.
-const unsigned int ISTRIP = 0u;
+static const unsigned int ISTRIP = 0u;
 //     Strip character.
-const unsigned int IXANY = 0u;
+static const unsigned int IXANY = 0u;
 //     Enable any character to restart output.
-const unsigned int IXOFF = 0u;
+static const unsigned int IXOFF = 0u;
 //     Enable start/stop input control.
-const unsigned int IXON = 0u;
+static const unsigned int IXON = 0u;
 //     Enable start/stop output control.
-const unsigned int PARMRK = 0u;
+static const unsigned int PARMRK = 0u;
 //     Mark parity errors.
 // Output Modes
 // The <termios.h> header shall define the following symbolic constants for use as flags in the c_oflag field. The c_oflag field specifies the system treatment of output.
-const unsigned int OPOST = 0u;
+static const unsigned int OPOST = 0u;
 //     Post-process output.
-const unsigned int ONLCR = 0u;
+static const unsigned int ONLCR = 0u;
 //     [XSI] [Option Start] Map NL to CR-NL on output. [Option End]
-const unsigned int OCRNL = 0u;
+static const unsigned int OCRNL = 0u;
 //     [XSI] [Option Start] Map CR to NL on output. [Option End]
-const unsigned int ONOCR = 0u;
+static const unsigned int ONOCR = 0u;
 //     [XSI] [Option Start] No CR output at column 0. [Option End]
-const unsigned int ONLRET = 0u;
+static const unsigned int ONLRET = 0u;
 //     [XSI] [Option Start] NL performs CR function. [Option End]
-const unsigned int OFDEL = 0u;
+static const unsigned int OFDEL = 0u;
 //     [XSI] [Option Start] Fill is DEL. [Option End]
-const unsigned int OFILL = 0u;
+static const unsigned int OFILL = 0u;
 //     [XSI] [Option Start] Use fill characters for delay. [Option End]
-const unsigned int NLDLY = 0u;
+static const unsigned int NLDLY = 0u;
 //     [XSI] [Option Start] Select newline delays:
-const unsigned int NL0 = 0u;
+static const unsigned int NL0 = 0u;
 //         Newline type 0.
-const unsigned int NL1 = 0u;
+static const unsigned int NL1 = 0u;
 //         Newline type 1.
 //     [Option End]
-const unsigned int CRDLY = 0u;
+static const unsigned int CRDLY = 0u;
 //     [XSI] [Option Start] Select carriage-return delays:
-const unsigned int CR0 = 0u;
+static const unsigned int CR0 = 0u;
 //         Carriage-return delay type 0.
-const unsigned int CR1 = 0u;
+static const unsigned int CR1 = 0u;
 // Carriage-return delay type 1.
-const unsigned int CR2 = 0u;
+static const unsigned int CR2 = 0u;
 //         Carriage-return delay type 2.
-const unsigned int CR3 = 0u;
+static const unsigned int CR3 = 0u;
 //         Carriage-return delay type 3.
 //     [Option End]
-const unsigned int TABDLY = 0u;
+static const unsigned int TABDLY = 0u;
 //     [XSI] [Option Start] Select horizontal-tab delays:
-const unsigned int TAB0 = 0u;
+static const unsigned int TAB0 = 0u;
 //         Horizontal-tab delay type 0.
-const unsigned int TAB1 = 0u;
+static const unsigned int TAB1 = 0u;
 //         Horizontal-tab delay type 1.
-const unsigned int TAB2 = 0u;
+static const unsigned int TAB2 = 0u;
 //         Horizontal-tab delay type 2.
-const unsigned int TAB3 = 0u;
+static const unsigned int TAB3 = 0u;
 //         Expand tabs to spaces.
 //     [Option End]
-const unsigned int BSDLY = 0u;
+static const unsigned int BSDLY = 0u;
 //     [XSI] [Option Start] Select backspace delays:
-const unsigned int BS0 = 0u;
+static const unsigned int BS0 = 0u;
 //         Backspace-delay type 0.
-const unsigned int BS1 = 0u;
+static const unsigned int BS1 = 0u;
 //         Backspace-delay type 1.
 //     [Option End]
-const unsigned int VTDLY = 0u;
+static const unsigned int VTDLY = 0u;
 //     [XSI] [Option Start] Select vertical-tab delays:
-const unsigned int VT0 = 0u;
+static const unsigned int VT0 = 0u;
 //         Vertical-tab delay type 0.
-const unsigned int VT1 = 0u;
+static const unsigned int VT1 = 0u;
 //         Vertical-tab delay type 1.
 //     [Option End]
-const unsigned int FFDLY = 0u;
+static const unsigned int FFDLY = 0u;
 //     [XSI] [Option Start] Select form-feed delays:
-const unsigned int FF0 = 0u;
+static const unsigned int FF0 = 0u;
 //         Form-feed delay type 0.
-const unsigned int FF1 = 0u;
+static const unsigned int FF1 = 0u;
 //         Form-feed delay type 1.
 //     [Option End]
 // Baud Rate Selection
 // The <termios.h> header shall define the following symbolic constants for use as values of objects of type speed_t.
 // The input and output baud rates are stored in the termios structure. These are the valid values for objects of type speed_t. Not all baud rates need be supported by the underlying hardware.
-const unsigned int B0 = 0u;
+static const unsigned int B0 = 0u;
 //     Hang up
-const unsigned int B50 = 0u;
+static const unsigned int B50 = 0u;
 //     50 baud
-const unsigned int B75 = 0u;
+static const unsigned int B75 = 0u;
 //     75 baud
-const unsigned int B110 = 0u;
+static const unsigned int B110 = 0u;
 //     110 baud
-const unsigned int B134 = 0u;
+static const unsigned int B134 = 0u;
 //     134.5 baud
-const unsigned int B150 = 0u;
+static const unsigned int B150 = 0u;
 //     150 baud
-const unsigned int B200 = 0u;
+static const unsigned int B200 = 0u;
 //     200 baud
-const unsigned int B300 = 0u;
+static const unsigned int B300 = 0u;
 //     300 baud
-const unsigned int B600 = 0u;
+static const unsigned int B600 = 0u;
 //     600 baud
-const unsigned int B1200 = 0u;
+static const unsigned int B1200 = 0u;
 //     1200 baud
-const unsigned int B1800 = 0u;
+static const unsigned int B1800 = 0u;
 //     1800 baud
-const unsigned int B2400 = 0u;
+static const unsigned int B2400 = 0u;
 //     2400 baud
-const unsigned int B4800 = 0u;
+static const unsigned int B4800 = 0u;
 //     4800 baud
-const unsigned int B9600 = 0u;
+static const unsigned int B9600 = 0u;
 // 9600 baud
-const unsigned int B19200 = 0u;
+static const unsigned int B19200 = 0u;
 //     19200 baud
-const unsigned int B38400 = 0u;
+static const unsigned int B38400 = 0u;
 //     38400 baud
 // Control Modes
 // The <termios.h> header shall define the following symbolic constants for use as flags in the c_cflag field. The c_cflag field describes the hardware control of the terminal; not all values specified are required to be supported by the underlying hardware.

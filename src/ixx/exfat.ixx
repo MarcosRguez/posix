@@ -1,7 +1,5 @@
 module;
 #include <cassert>
-#include <cstddef>
-#include <cstdint>
 export module exfat;
 import std;
 import utils;
@@ -9,39 +7,39 @@ using namespace std::literals;
 using namespace utils;
 export namespace cosa {
 struct VolumeFlags {
-	uint16_t activeFat : 1 {};
-	uint16_t volumeDirty : 1 {};
-	uint16_t mediaFailure : 1 {};
-	uint16_t clearToZero : 1 {};
-	uint16_t reserved : 12 {};
+	std::uint16_t activeFat : 1 {};
+	std::uint16_t volumeDirty : 1 {};
+	std::uint16_t mediaFailure : 1 {};
+	std::uint16_t clearToZero : 1 {};
+	std::uint16_t reserved : 12 {};
 };
 constexpr void verificar(const VolumeFlags& b) {
 	static_assert(sizeof(VolumeFlags) == 2uz);
 }
 struct BootSector {
-	std::array<uint8_t, 3uz> jumpBoot{};
-	// uint64_t fileSystemName{};
+	std::array<std::uint8_t, 3uz> jumpBoot{};
+	// std::uint64_t fileSystemName{};
 	std::array<char8_t, 8uz> fileSystemName{};
-	// std::array<uint8_t, 53> mustBeZero{};
-	uint64_t partitionOffset{};
-	uint64_t volumeLength{};
-	uint32_t fatOffset{};
-	uint32_t fatLength{};
-	uint32_t clusterHeapOffset{};
-	uint32_t clusterCount{};
-	uint32_t firstClusterOfRootDirectory{};
-	uint32_t volumeSerialNumber{};
-	uint16_t fileSystemRevision{};
+	// std::array<std::uint8_t, 53> mustBeZero{};
+	std::uint64_t partitionOffset{};
+	std::uint64_t volumeLength{};
+	std::uint32_t fatOffset{};
+	std::uint32_t fatLength{};
+	std::uint32_t clusterHeapOffset{};
+	std::uint32_t clusterCount{};
+	std::uint32_t firstClusterOfRootDirectory{};
+	std::uint32_t volumeSerialNumber{};
+	std::uint16_t fileSystemRevision{};
 	VolumeFlags volumeFlags;
-	uint8_t bytesPerSectorShift{};
-	uint8_t sectorsPerClusterShift{};
-	uint8_t numberOfFats{};
-	uint8_t driveSelect{};
-	uint8_t percentInUse{};
-	// std::array<uint8_t, 7> reserved{};
-	std::array<uint8_t, 390> bootCode{};
-	uint16_t bootSignature{};
-	// uint8_t excessSpace[]; //	2^BytesPerSectorShift – 512
+	std::uint8_t bytesPerSectorShift{};
+	std::uint8_t sectorsPerClusterShift{};
+	std::uint8_t numberOfFats{};
+	std::uint8_t driveSelect{};
+	std::uint8_t percentInUse{};
+	// std::array<std::uint8_t, 7> reserved{};
+	std::array<std::uint8_t, 390> bootCode{};
+	std::uint16_t bootSignature{};
+	// std::uint8_t excessSpace[]; //	2^BytesPerSectorShift – 512
 };
 constexpr void verificar(const BootSector& b) {
 	// if(in.volumeLength)
@@ -95,7 +93,7 @@ constexpr auto serializar(const BootSector& in) -> std::vector<std::byte> {
 #endif
 constexpr auto leerBootSector(const std::span<const std::byte>& in) -> BootSector {
 	BootSector resultado;
-	resultado.jumpBoot = to_array<uint8_t>(in.subspan<0uz, 3uz>());
+	resultado.jumpBoot = to_array<std::uint8_t>(in.subspan<0uz, 3uz>());
 	resultado.fileSystemName = to_array<char8_t>(in.subspan<3uz, 8uz>());
 	// resultado.mustBeZero = to_single<decltype(resultado.mustBeZero)>(in.subspan<11uz, 53uz>());
 	resultado.partitionOffset = to_single<decltype(resultado.partitionOffset)>(in.subspan<64uz, 8uz>());
@@ -121,7 +119,7 @@ constexpr auto leerBootSector(const std::span<const std::byte>& in) -> BootSecto
 }
 struct ExtendedBootSector {
 	std::vector<std::byte> extendedBootCode;
-	uint32_t extendedBootSignature{};
+	std::uint32_t extendedBootSignature{};
 };
 struct ExtendedBootSectors {
 	std::array<ExtendedBootSector, 8uz> sectors{};
@@ -154,7 +152,7 @@ constexpr auto serializar(const ExtendedBootSectors& in, const BootSector& bs) -
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, const uint8_t& bytesPerSectorShift) -> ExtendedBootSectors {
+constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, const std::uint8_t& bytesPerSectorShift) -> ExtendedBootSectors {
 	ExtendedBootSectors resultado;
 	const auto sectorSize{std::pow(2, bytesPerSectorShift)};
 	for (auto i{0uz}; i < resultado.sectors.size(); i++) {
@@ -166,7 +164,7 @@ constexpr auto leerExtendedBootSectors(const std::span<const std::byte>& in, con
 	return resultado;
 }
 struct OEMParams {
-	std::vector<std::array<uint8_t, 48uz>> parameters;
+	std::vector<std::array<std::uint8_t, 48uz>> parameters;
 };
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
@@ -181,7 +179,7 @@ constexpr void verificar(const OEMParams& oem) {
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto serializar(const OEMParams& in, const uint8_t& bytesPerSectorShift) -> std::vector<std::byte> {
+constexpr auto serializar(const OEMParams& in, const std::uint8_t& bytesPerSectorShift) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
 	resultado.append_range(std::as_bytes(std::span{in.parameters}));
 	resultado.append_range(std::views::repeat(std::byte{}, static_cast<int>(std::pow(2, bytesPerSectorShift) - 480)));
@@ -196,7 +194,7 @@ constexpr auto leerOEMParams(const std::span<const std::byte>& in) -> OEMParams 
 	OEMParams resultado;
 	resultado.parameters.reserve(10uz);
 	for (auto i{0uz}; i <= 9uz; i++) {
-		resultado.parameters.push_back(to_array<uint8_t>(std::span<const std::byte, 48uz>{in.subspan(i * 48uz, 48uz)}));
+		resultado.parameters.push_back(to_array<std::uint8_t>(std::span<const std::byte, 48uz>{in.subspan(i * 48uz, 48uz)}));
 	}
 	return resultado;
 }
@@ -237,7 +235,7 @@ constexpr auto leerBootRegion(const std::span<const std::byte>& in) -> BootRegio
 	resultado.oem = leerOEMParams(in.subspan(sectorSize * 9, sectorSize));
 	return resultado;
 }
-using FatEntry = uint32_t;
+using FatEntry = std::uint32_t;
 struct FATS {
 	std::vector<FatEntry> entries;
 	// ExcessSpace
@@ -293,7 +291,7 @@ constexpr void verificar(const DataRegion& e) {}
 #endif
 constexpr auto serializar(const DataRegion& in, const BootSector& bs) -> std::vector<std::byte> {
 	std::vector<std::byte> resultado;
-	const auto sectorSize{static_cast<size_t>(std::pow(2, bs.bytesPerSectorShift))};
+	const auto sectorSize{static_cast<std::size_t>(std::pow(2, bs.bytesPerSectorShift))};
 	resultado.append_range(std::views::repeat(
 		std::byte{},
 		static_cast<int>(
@@ -356,14 +354,14 @@ constexpr auto leerExFat(const std::span<const std::byte>& data) -> ExFat {
 }
 // constexpr auto bootChecksum(
 // 	unsigned char* Sectors, // points to an in-memory copy of the 11 sectors
-// 	unsigned short BytesPerSector) -> uint32_t {
-// 	uint32_t numberOfBytes{static_cast<uint32_t>(BytesPerSector) * 11};
-// 	uint32_t checksum{0};
+// 	unsigned short BytesPerSector) -> std::uint32_t {
+// 	std::uint32_t numberOfBytes{static_cast<std::uint32_t>(BytesPerSector) * 11};
+// 	std::uint32_t checksum{0};
 // 	for (auto index{0u}; index < numberOfBytes; index++) {
 // 		if ((index == 106) || (index == 107) || (index == 112)) {
 // 			continue;
 // 		}
-// 		checksum = ((checksum & 1) ? 0x80000000 : 0) + (checksum >> 1) + static_cast<uint32_t>(Sectors[index]);
+// 		checksum = ((checksum & 1) ? 0x80000000 : 0) + (checksum >> 1) + static_cast<std::uint32_t>(Sectors[index]);
 // 	}
 // 	return checksum;
 // }

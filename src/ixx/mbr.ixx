@@ -1,6 +1,5 @@
 module;
 #include <cassert>
-#include <cstdint>
 export module mbr;
 import std;
 import utils;
@@ -8,12 +7,12 @@ using namespace std::literals;
 using namespace utils;
 export namespace mbr {
 struct MBRPartitionRecord {
-	uint8_t bootIndicator{};
-	std::array<uint8_t, 3uz> startingCHS{};
-	uint8_t osType{};
-	std::array<uint8_t, 3uz> endingCHS{};
-	uint32_t startingLBA{};
-	uint32_t sizeInLBA{};
+	std::uint8_t bootIndicator{};
+	std::array<std::uint8_t, 3uz> startingCHS{};
+	std::uint8_t osType{};
+	std::array<std::uint8_t, 3uz> endingCHS{};
+	std::uint32_t startingLBA{};
+	std::uint32_t sizeInLBA{};
 	// std::cout << std::hex;
 	// std::cout << "bootIndicator: " << static_cast<int>(mbr.bootIndicator) << '\n';
 	// std::cout << "startingCHS: "
@@ -50,27 +49,27 @@ constexpr void verificar(const MBRPartitionRecord& b) {
 constexpr auto leerMBRPartitionRecord(const std::span<const std::byte>& in) -> MBRPartitionRecord {
 	MBRPartitionRecord resultado;
 	resultado.bootIndicator = to_single<decltype(resultado.bootIndicator)>(in.subspan<0uz, 1uz>());
-	resultado.startingCHS = to_array<uint8_t>(in.subspan<1uz, 3uz>());
+	resultado.startingCHS = to_array<std::uint8_t>(in.subspan<1uz, 3uz>());
 	resultado.osType = to_single<decltype(resultado.osType)>(in.subspan<4uz, 1uz>());
-	resultado.endingCHS = to_array<uint8_t>(in.subspan<5uz, 3uz>());
+	resultado.endingCHS = to_array<std::uint8_t>(in.subspan<5uz, 3uz>());
 	resultado.startingLBA = to_single<decltype(resultado.startingLBA)>(in.subspan<8uz, 4uz>());
 	resultado.sizeInLBA = to_single<decltype(resultado.sizeInLBA)>(in.subspan<12uz, 4uz>());
 	return resultado;
 }
 struct LegacyMBR {
-	std::array<uint8_t, 424uz> bootCode{};
-	uint32_t uniqueMBRDiskSignature{};
-	uint16_t unknown{};
+	std::array<std::uint8_t, 424uz> bootCode{};
+	std::uint32_t uniqueMBRDiskSignature{};
+	std::uint16_t unknown{};
 	std::array<MBRPartitionRecord, 4uz> partitionRecord;
-	uint16_t signature{};
+	std::uint16_t signature{};
 	// reserved
 };
 struct ProtectiveMBR {
-	std::array<uint8_t, 440uz> bootCode{};
-	uint32_t uniqueMBRDiskSignature{};
-	uint16_t unknown{};
+	std::array<std::uint8_t, 440uz> bootCode{};
+	std::uint32_t uniqueMBRDiskSignature{};
+	std::uint16_t unknown{};
 	std::array<MBRPartitionRecord, 4uz> partitionRecord;
-	uint16_t signature{};
+	std::uint16_t signature{};
 	// reserved
 };
 #if __has_cpp_attribute(nodiscard)

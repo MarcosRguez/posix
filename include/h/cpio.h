@@ -67,6 +67,6 @@
 #if __STDC_VERSION__ >= 202311l
 constexpr auto*
 #else
-const char*
+static const char*
 #endif
 	MAGIC = "070707";
