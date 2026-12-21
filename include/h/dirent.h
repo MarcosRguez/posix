@@ -44,21 +44,21 @@ typedef struct {
 // DT_TMO
 //     [TYM] [Option Start] Typed memory object. [Option End]
 // The following shall be declared as functions and may also be defined as macros. Function prototypes shall be provided.
-int alphasort(const struct dirent**, const struct dirent**);
+int alphasort(const  dirent**, const  dirent**);
 int closedir(DIR*);
 int dirfd(DIR*);
 DIR* fdopendir(int);
 DIR* opendir(const char*);
 ssize_t posix_getdents(int, void*, size_t, int);
-struct dirent* readdir(DIR*);
+ dirent* readdir(DIR*);
 // [OB][Option Start]
-int readdir_r(DIR* restrict, struct dirent* restrict, struct dirent** restrict);
+int readdir_r(DIR* restrict,  dirent* restrict,  dirent** restrict);
 // [Option End]
 void rewinddir(DIR*);
-int scandir(const char*, struct dirent***,
-	int (*)(const struct dirent*),
-	int (*)(const struct dirent**,
-		const struct dirent**));
+int scandir(const char*,  dirent***,
+	int (*)(const  dirent*),
+	int (*)(const  dirent**,
+		const  dirent**));
 // [XSI][Option Start]
 void seekdir(DIR*, long);
 long telldir(DIR*);

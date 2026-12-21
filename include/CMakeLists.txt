@@ -12,9 +12,9 @@ endif()
 target_include_directories(posix SYSTEM PUBLIC "${CMAKE_SOURCE_DIR}/include/h/")
 target_sources(posix PUBLIC ${H} PRIVATE ${C})
 target_precompile_headers(posix PUBLIC ${H})
-target_compile_options(posix PUBLIC
+target_compile_options(posix PRIVATE
 	-nostdinc
 )
-target_link_options(posix PUBLIC
+target_link_options(posix PRIVATE
 	-nostdlib
 )
