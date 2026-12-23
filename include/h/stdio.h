@@ -1,11 +1,11 @@
 /**
  * @file stdio.h
  * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
- * @brief 
+ * @brief
  * @version 0.1
  * @date 23/12/2026
  * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/stdio.h.html
- * 
+ *
  */
 #pragma once
 // [CX] [Option Start] Some of the functionality described on this reference page extends the ISO C standard. Applications shall define the appropriate feature test macro (see XSH 2.2 The Compilation Environment) to enable the visibility of these symbols in this header. [Option End]
@@ -68,7 +68,7 @@ extern FILE* stderr; /* Standard error output stream.  */
 void clearerr(FILE*);
 // [CX][Option Start]
 char* ctermid(char*);
-int dprintf(int, const char* restrict, ...);
+int dprintf(const int, const char* restrict, ...);
 // [Option End]
 int fclose(FILE*);
 // [CX][Option Start]
@@ -119,22 +119,22 @@ int pclose(FILE*);
  * @see https://pubs.opengroup.org/onlinepubs/9799919799/functions/perror.html
  * @param s
  */
-void perror(const char* s);
+void perror(const char* const s);
 // [CX][Option Start]
-FILE* popen(const char*, const char*);
+FILE* popen(const char* const, const char* const);
 // [Option End]
 int printf(const char* restrict format, ...);
-int putc(int, FILE*);
-int putchar(int);
+int putc(const int, FILE*);
+int putchar(const int);
 // [CX][Option Start]
 int putc_unlocked(int, FILE*);
 int putchar_unlocked(int);
 // [Option End]
-int puts(const char*);
-int remove(const char*);
-int rename(const char*, const char*);
+int puts(const char* const);
+int remove(const char* const);
+int rename(const char* const, const char* const);
 // [CX][Option Start]
-int renameat(int, const char*, int, const char*);
+int renameat(const int, const char* const, const int, const char* const);
 // [Option End]
 void rewind(FILE*);
 int scanf(const char* restrict, ...);

@@ -1,11 +1,11 @@
 /**
  * @file stdlib.h
  * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
- * @brief 
+ * @brief
  * @version 0.1
  * @date 23/12/2026
  * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/stdlib.h.html
- * 
+ *
  */
 #pragma once
 // [CX] [Option Start] Some of the functionality described on this reference page extends the ISO C standard. Applications shall define the appropriate feature test macro (see XSH 2.2 The Compilation Environment) to enable the visibility of these symbols in this header. [Option End]
@@ -85,7 +85,7 @@ typedef struct {
 _Noreturn
 	#endif
 #endif
-void _Exit(int);
+void _Exit(const int);
 // [XSI][Option Start]
 long a64l(const char*);
 // [Option End]
@@ -103,13 +103,13 @@ _Noreturn
 	#endif
 #endif
 void abort(void);
-int abs(int);
+int abs(const int);
 void* aligned_alloc(size_t, size_t);
 int at_quick_exit(void (*)(void));
 int atexit(void (*)(void));
 double atof(const char*);
-int atoi(const char*);
-long atol(const char*);
+int atoi(const char* const);
+long atol(const char* const);
 long long atoll(const char*);
 void* bsearch(const void*, const void*, size_t, size_t, int (*)(const void*, const void*));
 /**
@@ -178,8 +178,8 @@ long lrand48(void);
 		#endif
 	#endif
 #endif
-void* malloc(size_t);
-int mblen(const char*, size_t);
+void* malloc(const size_t);
+int mblen(const char*, const size_t);
 size_t mbstowcs(wchar_t* restrict, const char* restrict, size_t);
 int mbtowc(wchar_t* restrict, const char* restrict, size_t);
 // [CX][Option Start]
@@ -214,7 +214,7 @@ void qsort(void*, size_t, size_t, int (*)(const void*, const void*));
 _Noreturn
 	#endif
 #endif
-void quick_exit(int);
+void quick_exit(const int);
 // [CX][Option Start]
 void qsort_r(void*, size_t, size_t, int (*)(const void*, const void*, void*), void*);
 // [Option End]
@@ -255,7 +255,7 @@ long random(void);
 		#endif
 	#endif
 #endif
-void* realloc(void*, size_t);
+void* realloc(void*, const size_t);
 // [CX][Option Start]
 void* reallocarray(void*, size_t, size_t);
 char* realpath(const char* restrict, char* restrict);

@@ -9,84 +9,155 @@
  */
 #pragma once
 #include <stdint.h>
-// #include <stdnoreturn.h>
 #define BYTE_ORDER
 #define LITTLE_ENDIAN
 #define BIG_ENDIAN
 /**
  * @brief big endian uint16_t to host
- * @see https://pubs.opengroup.org/onlinepubs/9799919799/functions/be16toh.html#
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/functions/be16toh.html
  * @return uint16_t
  */
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 	#endif
-#endif
-uint16_t be16toh(uint16_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
 [[nodiscard]]
+		#endif
 	#endif
 #endif
-uint32_t be32toh(uint32_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+uint16_t be16toh(const uint16_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 	#endif
-#endif
-uint64_t be64toh(uint64_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
 [[nodiscard]]
+		#endif
 	#endif
 #endif
-uint16_t htobe16(uint16_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+uint32_t be32toh(const uint32_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 	#endif
-#endif
-uint32_t htobe32(uint32_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
 [[nodiscard]]
+		#endif
 	#endif
 #endif
-uint64_t htobe64(uint64_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+uint64_t be64toh(const uint64_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 	#endif
-#endif
-uint16_t htole16(uint16_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
 [[nodiscard]]
+		#endif
 	#endif
 #endif
-uint32_t htole32(uint32_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+uint16_t htobe16(const uint16_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 	#endif
-#endif
-uint64_t htole64(uint64_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
 [[nodiscard]]
+		#endif
 	#endif
 #endif
-uint16_t le16toh(uint16_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+uint32_t htobe32(const uint32_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 	#endif
-#endif
-uint32_t le32toh(uint32_t);
-#if __STDC_VERSION__ >= 202311l
-	#if __has_c_attribute(nodiscard)
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
 [[nodiscard]]
+		#endif
 	#endif
 #endif
-uint64_t le64toh(uint64_t);
+uint64_t htobe64(const uint64_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
+uint16_t htole16(const uint16_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
+uint32_t htole32(const uint32_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
+uint64_t htole64(const uint64_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
+uint16_t le16toh(const uint16_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
+uint32_t le32toh(const uint32_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
+uint64_t le64toh(const uint64_t);

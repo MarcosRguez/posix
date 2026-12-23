@@ -2,7 +2,7 @@ file(GLOB_RECURSE H CONFIGURE_DEPENDS "h/*.h")
 file(GLOB_RECURSE C CONFIGURE_DEPENDS "c/*.c")
 add_library(posix)
 set_target_properties(posix PROPERTIES
-	C_STANDARD 17
+	C_STANDARD 23 # 17
 	C_STANDARD_REQUIRED ON
 	C_EXTENSIONS OFF
 )
