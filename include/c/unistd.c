@@ -38,7 +38,12 @@ long gethostid(void) {}
 int gethostname(char*, size_t) {}
 char* getlogin(void) {}
 int getlogin_r(char*, size_t) {}
-int getopt(const int argc, const char* const* const argv, const char* const optstring) {}
+int getopt(const int argc, const char* const* const argv, const char* const optstring) {
+	// for(auto i = 0; i < argc; i++){
+	// 	if(argv[i][0] == '-'){
+	// 	}
+	// }
+}
 pid_t getpgid(pid_t) {}
 pid_t getpgrp(void) {}
 pid_t getpid(void) {}
@@ -59,9 +64,9 @@ int pause(void) {}
 int pipe(int[2]) {}
 int pipe2(int[2], int) {}
 int posix_close(int, int) {}
-ssize_t pread(int, void*, size_t, off_t) {}
+ssize_t pread(int fildes, void *buf, size_t nbyte, off_t offset) {}
 ssize_t pwrite(int, const void*, size_t, off_t) {}
-ssize_t read(int, void*, size_t) {}
+ssize_t read(const int fildes, void* buf, const size_t nbyte) {}
 ssize_t readlink(const char* restrict, char* restrict, size_t) {}
 ssize_t readlinkat(int, const char* restrict, char* restrict, size_t) {}
 int rmdir(const char*) {}

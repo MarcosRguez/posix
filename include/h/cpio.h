@@ -1,3 +1,12 @@
+/**
+ * @file cpio.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/cpio.h.html
+ * 
+ */
 #pragma once
 // The <cpio.h> header shall define the symbolic constants needed by the c_mode field of the cpio archive format, with the names and values given in the following table:
 // Name

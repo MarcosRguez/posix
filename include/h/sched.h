@@ -1,3 +1,12 @@
+/**
+ * @file sched.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sched.h.html
+ * 
+ */
 #pragma once
 // [PS] [Option Start] The <sched.h> header shall define the pid_t type as described in <sys/types.h>. [Option End]
 // [SS|TSP] [Option Start] The <sched.h> header shall define the time_t type as described in <sys/types.h>. [Option End]

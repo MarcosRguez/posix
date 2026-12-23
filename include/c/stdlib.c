@@ -102,7 +102,10 @@ long double strtold(const char* restrict, char** restrict) {}
 long long strtoll(const char* restrict, char** restrict, int) {}
 unsigned long strtoul(const char* restrict, char** restrict, int) {}
 unsigned long long strtoull(const char* restrict, char** restrict, int) {}
-int system(const char*) {}
+int system(const char*) {
+	// fork()
+	// exec(sh)
+}
 // [XSI][Option Start]
 int unlockpt(int) {}
 // [Option End]

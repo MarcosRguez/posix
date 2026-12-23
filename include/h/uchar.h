@@ -1,3 +1,12 @@
+/**
+ * @file uchar.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/uchar.h.html
+ * 
+ */
 #pragma once
 // [CX] [Option Start] The functionality described on this reference page is aligned with the ISO C standard. Any conflict between the requirements described here and the ISO C standard is unintentional. This volume of POSIX.1-2024 defers to the ISO C standard. [Option End]
 // The <uchar.h> header shall define the following types:

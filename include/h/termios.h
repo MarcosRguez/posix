@@ -1,3 +1,12 @@
+/**
+ * @file termios.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/termios.h.html
+ * 
+ */
 #pragma once
 // The <termios.h> header shall contain the definitions used by the terminal I/O interfaces (see 11. General Terminal Interface for the structures and names defined).
 // The termios Structure

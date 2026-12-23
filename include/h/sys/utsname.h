@@ -1,3 +1,12 @@
+/**
+ * @file utsname.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_utsname.h.html
+ * 
+ */
 #pragma once
 // The <sys/utsname.h> header shall define the structure utsname which shall include at least the following members:
 typedef struct {

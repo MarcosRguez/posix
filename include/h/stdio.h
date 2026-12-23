@@ -1,3 +1,12 @@
+/**
+ * @file stdio.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/stdio.h.html
+ * 
+ */
 #pragma once
 // [CX] [Option Start] Some of the functionality described on this reference page extends the ISO C standard. Applications shall define the appropriate feature test macro (see XSH 2.2 The Compilation Environment) to enable the visibility of these symbols in this header. [Option End]
 // The <stdio.h> header shall define the following data types through typedef:
@@ -105,11 +114,16 @@ ssize_t getline(char** restrict, size_t* restrict, FILE* restrict);
 FILE* open_memstream(char**, size_t*);
 int pclose(FILE*);
 // [Option End]
-void perror(const char*);
+/**
+ * @brief write error messages to standard error
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/functions/perror.html
+ * @param s
+ */
+void perror(const char* s);
 // [CX][Option Start]
 FILE* popen(const char*, const char*);
 // [Option End]
-int printf(const char* restrict, ...);
+int printf(const char* restrict format, ...);
 int putc(int, FILE*);
 int putchar(int);
 // [CX][Option Start]

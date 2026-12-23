@@ -1,3 +1,12 @@
+/**
+ * @file strings.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/strings.h.html
+ * 
+ */
 #pragma once
 // The following shall be declared as functions and may also be defined as macros. Function prototypes shall be provided for use with ISO C standard compilers.
 #include <locale.h>

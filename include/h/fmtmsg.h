@@ -1,3 +1,12 @@
+/**
+ * @file fmtmsg.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/fmtmsg.h.html
+ * 
+ */
 #pragma once
 // The <fmtmsg.h> header shall define the following symbolic constants:
 // MM_HARD

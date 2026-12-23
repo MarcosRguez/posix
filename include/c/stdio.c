@@ -55,7 +55,9 @@ void perror(const char*) {}
 // [CX][Option Start]
 FILE* popen(const char*, const char*) {}
 // [Option End]
-int printf(const char* restrict, ...) {}
+int printf(const char* restrict format, ...) {
+	// return fprintf(stdout, format, );
+}
 int putc(int, FILE*) {}
 int putchar(int) {}
 // [CX][Option Start]

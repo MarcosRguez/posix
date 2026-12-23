@@ -9,9 +9,9 @@ set_target_properties(posix PROPERTIES
 if(ipo_supported AND NOT (CMAKE_BUILD_TYPE STREQUAL "Debug"))
 	set_target_properties(posix PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
 endif()
-target_include_directories(posix SYSTEM PUBLIC "${CMAKE_SOURCE_DIR}/include/h/")
+target_include_directories(posix SYSTEM PRIVATE "${CMAKE_SOURCE_DIR}/include/h/")
 target_sources(posix PUBLIC ${H} PRIVATE ${C})
-target_precompile_headers(posix PUBLIC ${H})
+target_precompile_headers(posix PRIVATE ${H})
 target_compile_options(posix PRIVATE
 	-nostdinc
 )

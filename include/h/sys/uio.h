@@ -1,3 +1,12 @@
+/**
+ * @file uio.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_uio.h.html
+ * 
+ */
 #pragma once
 #include <sys/types.h>
 // The <sys/uio.h> header shall define the iovec structure, which shall include at least the following members:

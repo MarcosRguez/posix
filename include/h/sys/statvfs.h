@@ -1,8 +1,17 @@
+/**
+ * @file statvfs.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_statvfs.h.html
+ *
+ */
 #pragma once
 #include <sys/types.h>
 // The <sys/statvfs.h> header shall define the statvfs structure, which shall include at least the following members:
 struct statvfs {
-	unsigned long f_bsize;	 //   File system block size.
+	unsigned long f_bsize;	 // File system block size.
 	unsigned long f_frsize;	 // Fundamental file system block size.
 	fsblkcnt_t f_blocks;		 // Total number of blocks on file system in units of f_frsize.
 	fsblkcnt_t f_bfree;			 // Total number of free blocks.

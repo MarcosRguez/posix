@@ -1,3 +1,12 @@
+/**
+ * @file sem.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_sem.h.html
+ * 
+ */
 #pragma once
 #include <sys/ipc.h>
 #include <sys/types.h>

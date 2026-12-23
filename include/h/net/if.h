@@ -1,6 +1,11 @@
 /**
- * @brief
+ * @file if.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
  * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/net_if.h.html
+ * 
  */
 #pragma once
 // The <net/if.h> header shall define the if_nameindex structure, which shall include at least the following members:

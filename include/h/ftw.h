@@ -1,3 +1,12 @@
+/**
+ * @file ftw.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/ftw.h.html
+ * 
+ */
 #pragma once
 #include <sys/stat.h>
 // The <ftw.h> header shall define the FTW structure, which shall include at least the following members:

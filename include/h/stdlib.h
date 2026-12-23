@@ -1,3 +1,12 @@
+/**
+ * @file stdlib.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/stdlib.h.html
+ * 
+ */
 #pragma once
 // [CX] [Option Start] Some of the functionality described on this reference page extends the ISO C standard. Applications shall define the appropriate feature test macro (see XSH 2.2 The Compilation Environment) to enable the visibility of these symbols in this header. [Option End]
 // The <stdlib.h> header shall define the following macros which shall expand to integer constant expressions:
@@ -103,7 +112,21 @@ int atoi(const char*);
 long atol(const char*);
 long long atoll(const char*);
 void* bsearch(const void*, const void*, size_t, size_t, int (*)(const void*, const void*));
-void* calloc(size_t, size_t);
+/**
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/functions/calloc.html
+ */
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
+void* calloc(const size_t nelem, const size_t elsize);
 div_t div(int, int);
 // [XSI][Option Start]
 double drand48(void);
@@ -144,6 +167,17 @@ lldiv_t lldiv(long long, long long);
 // [XSI][Option Start]
 long lrand48(void);
 // [Option End]
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
 void* malloc(size_t);
 int mblen(const char*, size_t);
 size_t mbstowcs(wchar_t* restrict, const char* restrict, size_t);
@@ -184,10 +218,43 @@ void quick_exit(int);
 // [CX][Option Start]
 void qsort_r(void*, size_t, size_t, int (*)(const void*, const void*, void*), void*);
 // [Option End]
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
 int rand(void);
 // [XSI][Option Start]
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
 long random(void);
 // [Option End]
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
 void* realloc(void*, size_t);
 // [CX][Option Start]
 void* reallocarray(void*, size_t, size_t);

@@ -1,3 +1,12 @@
+/**
+ * @file tcp.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/netinet_tcp.h.html
+ * 
+ */
 #pragma once
 // The <netinet/tcp.h> header shall define the following symbolic constant for use as a socket option at the IPPROTO_TCP level:
 #if __STDC_VERSION__ >= 202311L

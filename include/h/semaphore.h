@@ -1,3 +1,12 @@
+/**
+ * @file semaphore.h
+ * @author MarcosRguez (mrodrigue11091@alumno.uned.es)
+ * @brief 
+ * @version 0.1
+ * @date 23/12/2026
+ * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/semaphore.h.html
+ * 
+ */
 #pragma once
 // The <semaphore.h> header shall define the sem_t type, used in performing semaphore operations. The semaphore may be implemented using a file descriptor, in which case applications are able to open up at least a total of {OPEN_MAX} files and semaphores.
 // The <semaphore.h> header shall define the timespec structure as described in <time.h>.
