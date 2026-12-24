@@ -9,9 +9,9 @@
  */
 #pragma once
 #include <stdint.h>
-#define BYTE_ORDER
-#define LITTLE_ENDIAN
-#define BIG_ENDIAN
+#define BYTE_ORDER 0
+#define LITTLE_ENDIAN 0
+#define BIG_ENDIAN 1
 /**
  * @brief big endian uint16_t to host
  * @see https://pubs.opengroup.org/onlinepubs/9799919799/functions/be16toh.html

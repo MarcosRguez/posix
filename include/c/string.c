@@ -1,6 +1,10 @@
 #include <errno.h>
 #include <string.h>
-void* memccpy(void* restrict s1, const void* restrict s2, int c, size_t n) {}
+void* memccpy(void* restrict s1, const void* restrict s2, int c, size_t n) {
+	for (auto i = 0; i < n; i++) {
+		((unsigned char*)s1)[i] = ((unsigned char*)s2)[i];
+	}
+}
 void* memchr(const void*, int, size_t) {}
 int memcmp(const void*, const void*, size_t) {}
 void* memcpy(void* restrict, const void* restrict, size_t) {}

@@ -15,9 +15,53 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 // The following shall be declared as functions, or defined as macros, or both. If functions are declared, function prototypes shall be provided.
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
 uint32_t htonl(uint32_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
 uint16_t htons(uint16_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
 uint32_t ntohl(uint32_t);
+#ifdef __cplusplus
+	#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+	#endif
+#else
+	#if __STDC_VERSION__ >= 202311l
+		#if __has_c_attribute(nodiscard)
+[[nodiscard]]
+		#endif
+	#endif
+#endif
 uint16_t ntohs(uint16_t);
 // The <arpa/inet.h> header shall define the uint32_t and uint16_t types as described in <inttypes.h>.
 // The following shall be declared as functions and may also be defined as macros. Function prototypes shall be provided.

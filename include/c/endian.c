@@ -6,10 +6,24 @@ uint16_t byteswap16(const uint16_t n) {
 	}
 	return resultado;
 }
+uint32_t byteswap32(const uint32_t n) {
+	uint32_t resultado;
+	for (auto i = 0; i < sizeof(n); i++) {
+		((uint8_t*)&resultado)[i] = ((uint8_t*)&n)[sizeof(n) - 1 - i];
+	}
+	return resultado;
+}
+uint64_t byteswap64(const uint64_t n) {
+	uint64_t resultado;
+	for (auto i = 0; i < sizeof(n); i++) {
+		((uint8_t*)&resultado)[i] = ((uint8_t*)&n)[sizeof(n) - 1 - i];
+	}
+	return resultado;
+}
 #define byteswap(n) _Generic(n, \
 	uint16_t: byteswap16,         \
 	uint32_t: byteswap32,         \
-	uint64_t: byteswap16)(n)
+	uint64_t: byteswap64)(n)
 uint16_t be16toh(const uint16_t n) {
 #if BYTE_ORDER == LITTLE_ENDIAN
 	return byteswap(n);

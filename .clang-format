@@ -44,6 +44,7 @@ IncludeCategories:
   - Regex:           '"[^"\n]+"'
     Priority:        2
 IndentCaseLabels: true
+IndentExportBlock: false
 IndentAccessModifiers: false
 IndentGotoLabels: true
 IndentRequiresClause: false
